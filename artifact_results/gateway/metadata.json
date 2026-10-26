@@ -1,0 +1,26 @@
+{
+  "model": "causal discrete-event CPU gateway, serialized per-device sessions",
+  "trace_source": "seeded synthetic",
+  "limitations": [
+    "Simulated policy actions do not execute real KEM on each gateway request",
+    "Actual in-process cryptographic conformance is separate and only tests short traces",
+    "Synthetic alerts and one-time session exposure; no trained IDS or formal PCS",
+    "Network delay does not occupy gateway CPU; rejection cost assumed zero",
+    "Phase 5 calibration includes subprocess overhead and is not a hardware benchmark",
+    "Bootstrap intervals describe variation across synthetic traces only"
+  ],
+  "costs": {
+    "pqc": {
+      "full_ms": 50.2777,
+      "renew_ms": 0.05,
+      "full_bytes": 10676,
+      "renew_bytes": 514
+    },
+    "hybrid": {
+      "full_ms": 50.4711,
+      "renew_ms": 0.05,
+      "full_bytes": 10923,
+      "renew_bytes": 517
+    }
+  }
+}

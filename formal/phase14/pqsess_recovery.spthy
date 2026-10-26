@@ -1,0 +1,552 @@
+theory PQSess_Phase14_Recovery
+begin
+
+/*
+ Phase 14C: Session-Key Compromise and Recovery
+
+ This symbolic model examines:
+
+ 1. Initial session establishment
+ 2. First chain-key renewal
+ 3. Second chain-key renewal
+ 4. Current chain-key compromise
+ 5. Renewal following key compromise
+ 6. Independent fresh authentication
+ 7. Compromise of the recovered session
+
+ Assumptions:
+
+ - The initial authenticated exchange establishes
+   a fresh shared secret.
+
+ - A fresh authentication establishes an independent
+   secret that is not derived from the old chain key.
+
+ - The attacker controls public communications.
+
+ - Secret compromise is represented explicitly.
+
+ This is a bounded key-lifecycle model.
+ It does not model ML-KEM or ML-DSA internally.
+*/
+
+functions: next/2
+
+
+/* ==================================================
+   RULE 1: INITIAL FULL AUTHENTICATION
+   ================================================== */
+
+rule Initial_Full_Authentication:
+
+    [
+        Fr(~sid),
+        Fr(~key)
+    ]
+
+    --[
+        FullAuth(~sid, ~key)
+    ]->
+
+    [
+        Stage0(~sid, ~key),
+        Out(~sid)
+    ]
+
+
+/* ==================================================
+   RULE 2: FIRST NORMAL RENEWAL
+   ================================================== */
+
+rule First_Renewal:
+
+    [
+        Stage0(sid, key),
+        Fr(~nonce)
+    ]
+
+    --[
+        Renew(
+            sid,
+            'counter1',
+            key,
+            next(key, ~nonce)
+        )
+    ]->
+
+    [
+        Stage1(
+            sid,
+            next(key, ~nonce)
+        ),
+
+        Out(~nonce)
+    ]
+
+
+/* ==================================================
+   RULE 3: SECOND NORMAL RENEWAL
+   ================================================== */
+
+rule Second_Renewal:
+
+    [
+        Stage1(sid, key),
+        Fr(~nonce)
+    ]
+
+    --[
+        Renew(
+            sid,
+            'counter2',
+            key,
+            next(key, ~nonce)
+        )
+    ]->
+
+    [
+        Stage2(
+            sid,
+            next(key, ~nonce)
+        ),
+
+        Out(~nonce)
+    ]
+
+
+/* ==================================================
+   RULE 4: COMPROMISE INITIAL CHAIN KEY
+   ================================================== */
+
+rule Compromise_Initial_Key:
+
+    [
+        Stage0(sid, key)
+    ]
+
+    --[
+        Compromise(sid, key)
+    ]->
+
+    [
+        Exposed0(sid, key),
+        Out(key)
+    ]
+
+
+/* ==================================================
+   RULE 5: COMPROMISE KEY AFTER FIRST RENEWAL
+   ================================================== */
+
+rule Compromise_First_Renewal_Key:
+
+    [
+        Stage1(sid, key)
+    ]
+
+    --[
+        Compromise(sid, key)
+    ]->
+
+    [
+        Exposed1(sid, key),
+        Out(key)
+    ]
+
+
+/* ==================================================
+   RULE 6: COMPROMISE KEY AFTER SECOND RENEWAL
+   ================================================== */
+
+rule Compromise_Second_Renewal_Key:
+
+    [
+        Stage2(sid, key)
+    ]
+
+    --[
+        Compromise(sid, key)
+    ]->
+
+    [
+        Exposed2(sid, key),
+        Out(key)
+    ]
+
+
+/* ==================================================
+   RULE 7: FIRST RENEWAL AFTER COMPROMISE
+   ================================================== */
+
+rule First_Renewal_After_Compromise:
+
+    [
+        Exposed0(sid, key),
+        Fr(~nonce)
+    ]
+
+    --[
+        Renew(
+            sid,
+            'counter1',
+            key,
+            next(key, ~nonce)
+        )
+    ]->
+
+    [
+        Exposed1(
+            sid,
+            next(key, ~nonce)
+        ),
+
+        Out(~nonce)
+    ]
+
+
+/* ==================================================
+   RULE 8: SECOND RENEWAL AFTER COMPROMISE
+   ================================================== */
+
+rule Second_Renewal_After_Compromise:
+
+    [
+        Exposed1(sid, key),
+        Fr(~nonce)
+    ]
+
+    --[
+        Renew(
+            sid,
+            'counter2',
+            key,
+            next(key, ~nonce)
+        )
+    ]->
+
+    [
+        Exposed2(
+            sid,
+            next(key, ~nonce)
+        ),
+
+        Out(~nonce)
+    ]
+
+
+/* ==================================================
+   RULE 9: FRESH AUTHENTICATION AFTER COMPROMISE
+
+   The new key is independently generated.
+   It is not derived from the compromised key.
+   ================================================== */
+
+rule Fresh_Authentication_From_Stage0:
+
+    [
+        Exposed0(oldsid, oldkey),
+        Fr(~newsid),
+        Fr(~newkey)
+    ]
+
+    --[
+        FreshRecovery(
+            oldsid,
+            oldkey,
+            ~newsid,
+            ~newkey
+        )
+    ]->
+
+    [
+        Recovered(~newsid, ~newkey),
+        Out(~newsid)
+    ]
+
+
+rule Fresh_Authentication_From_Stage1:
+
+    [
+        Exposed1(oldsid, oldkey),
+        Fr(~newsid),
+        Fr(~newkey)
+    ]
+
+    --[
+        FreshRecovery(
+            oldsid,
+            oldkey,
+            ~newsid,
+            ~newkey
+        )
+    ]->
+
+    [
+        Recovered(~newsid, ~newkey),
+        Out(~newsid)
+    ]
+
+
+rule Fresh_Authentication_From_Stage2:
+
+    [
+        Exposed2(oldsid, oldkey),
+        Fr(~newsid),
+        Fr(~newkey)
+    ]
+
+    --[
+        FreshRecovery(
+            oldsid,
+            oldkey,
+            ~newsid,
+            ~newkey
+        )
+    ]->
+
+    [
+        Recovered(~newsid, ~newkey),
+        Out(~newsid)
+    ]
+
+
+/* ==================================================
+   RULE 10: COMPROMISE RECOVERED SESSION
+
+   This rule allows the attacker to compromise
+   the new key independently.
+
+   It prevents the secrecy analysis from assuming
+   that recovered keys can never be compromised.
+   ================================================== */
+
+rule Compromise_Recovered_Session:
+
+    [
+        Recovered(sid, key)
+    ]
+
+    --[
+        Compromise(sid, key)
+    ]->
+
+    [
+        RecoveredExposed(sid, key),
+        Out(key)
+    ]
+
+
+/* ==================================================
+   LEMMA 1: INITIAL AUTHENTICATION IS POSSIBLE
+   ================================================== */
+
+lemma initial_authentication_possible:
+    exists-trace
+    "
+        Ex sid key #i.
+            FullAuth(sid, key) @ #i
+    "
+
+
+/* ==================================================
+   LEMMA 2: TWO SUCCESSIVE RENEWALS ARE POSSIBLE
+   ================================================== */
+
+lemma two_renewals_possible:
+    exists-trace
+    "
+        Ex sid key0 key1 key2 #i #j.
+
+            Renew(
+                sid,
+                'counter1',
+                key0,
+                key1
+            ) @ #i
+
+            &
+
+            Renew(
+                sid,
+                'counter2',
+                key1,
+                key2
+            ) @ #j
+
+            &
+
+            #i < #j
+    "
+
+
+/* ==================================================
+   LEMMA 3: EACH MODELED COUNTER IS USED ONCE
+
+   This checks the two modeled renewal stages.
+   It is not a proof for unbounded counters.
+   ================================================== */
+
+lemma unique_renewal_counter:
+    all-traces
+    "
+        All sid counter old1 new1 old2 new2 #i #j.
+
+            Renew(
+                sid,
+                counter,
+                old1,
+                new1
+            ) @ #i
+
+            &
+
+            Renew(
+                sid,
+                counter,
+                old2,
+                new2
+            ) @ #j
+
+            ==>
+
+            #i = #j
+    "
+
+
+/* ==================================================
+   LEMMA 4: COMPROMISED RENEWAL EXPOSURE
+
+   Show that an attacker can derive the next
+   chain key after obtaining the current key.
+   ================================================== */
+
+lemma compromised_renewal_exposure:
+    exists-trace
+    "
+        Ex sid oldkey newkey #i #j #k.
+
+            Compromise(sid, oldkey) @ #i
+
+            &
+
+            Renew(
+                sid,
+                'counter1',
+                oldkey,
+                newkey
+            ) @ #j
+
+            &
+
+            K(newkey) @ #k
+
+            &
+
+            #i < #j
+
+            &
+
+            #j < #k
+    "
+
+
+/* ==================================================
+   LEMMA 5: FRESH RECOVERY IS EXECUTABLE
+   ================================================== */
+
+lemma fresh_recovery_possible:
+    exists-trace
+    "
+        Ex oldsid oldkey newsid newkey #i.
+
+            FreshRecovery(
+                oldsid,
+                oldkey,
+                newsid,
+                newkey
+            ) @ #i
+    "
+
+
+/* ==================================================
+   LEMMA 6: RECOVERY FOLLOWS KEY COMPROMISE
+   ================================================== */
+
+/*
+ Recovery must follow an earlier compromise
+ of a key belonging to the same session.
+
+ The compromised key may be an earlier chain
+ key from which subsequent keys were derived.
+*/
+
+lemma recovery_after_compromise:
+    all-traces
+    "
+        All oldsid oldkey newsid newkey #i.
+
+            FreshRecovery(
+                oldsid,
+                oldkey,
+                newsid,
+                newkey
+            ) @ #i
+
+            ==>
+
+            (
+                Ex previouskey #j.
+
+                    Compromise(
+                        oldsid,
+                        previouskey
+                    ) @ #j
+
+                    &
+
+                    #j < #i
+            )
+    "
+
+
+
+/* ==================================================
+   LEMMA 7: RECOVERED KEY SECRECY
+
+   Compromising an earlier chain key does not
+   reveal the independently generated new key.
+
+   If the attacker learns the new key, a separate
+   compromise of that new key must have occurred.
+   ================================================== */
+
+lemma recovered_key_secrecy:
+    all-traces
+    "
+        All oldsid oldkey newsid newkey #i #j.
+
+            FreshRecovery(
+                oldsid,
+                oldkey,
+                newsid,
+                newkey
+            ) @ #i
+
+            &
+
+            K(newkey) @ #j
+
+            ==>
+
+            (
+                Ex #k.
+
+                    Compromise(newsid, newkey) @ #k
+
+                    &
+
+                    #k < #j
+            )
+    "
+
+end

@@ -1,0 +1,4 @@
+suite,repeats,median_ms,mean_ms,p95_ms,mean_handshake_bytes
+classical,100,0.462,0.4633,0.4738,572
+pqc,100,50.8056,50.2777,54.7641,10676
+hybrid,100,51.322,50.4711,60.8183,10923

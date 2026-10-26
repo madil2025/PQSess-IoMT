@@ -1,0 +1,567 @@
+theory PQSess_Phase14_PQC_Handshake
+begin
+
+/*
+ Phase 14E-2: Authenticated PQC Handshake
+
+ This model represents:
+
+ M1: ClientHello
+ M2: GatewayHello
+ M3: ClientFinish
+ M4: GatewayFinish
+
+ Security mechanisms:
+
+ - Pinned client and gateway identity keys
+ - Fresh client and gateway nonces
+ - Ephemeral KEM recipient key
+ - Signed authentication transcript
+ - Symbolic session-key derivation
+ - Encrypted gateway key confirmation
+
+ ML-KEM is represented by public-key encryption
+ of a fresh shared secret.
+
+ ML-DSA is represented by symbolic signatures.
+
+ AES-GCM is represented by authenticated
+ symmetric encryption.
+
+ This is a symbolic abstraction.
+*/
+
+builtins: signing, asymmetric-encryption, symmetric-encryption
+
+functions: kdf/2
+
+
+/* ==================================================
+   EQUALITY RESTRICTION
+
+   Used to represent successful signature
+   verification and key confirmation.
+   ================================================== */
+
+restriction Equality:
+    "
+        All x y #i.
+            Eq(x,y) @ #i ==> x = y
+    "
+
+
+/* ==================================================
+   RULE 1: REGISTER AUTHENTICATED IDENTITIES
+
+   Public keys are assumed to be pinned correctly.
+   Private identity keys remain secret.
+
+   Each generated pair establishes one client
+   and gateway instance.
+   ================================================== */
+
+rule Register_Identities:
+
+    [
+        Fr(~client_sk),
+        Fr(~gateway_sk)
+    ]
+
+    --[
+        IdentitiesRegistered(
+            pk(~client_sk),
+            pk(~gateway_sk)
+        )
+    ]->
+
+    [
+        ClientInitial(
+            ~client_sk,
+            pk(~gateway_sk)
+        ),
+
+        GatewayInitial(
+            ~gateway_sk,
+            pk(~client_sk)
+        ),
+
+        Out(
+            <
+                pk(~client_sk),
+                pk(~gateway_sk)
+            >
+        )
+    ]
+
+
+/* ==================================================
+   RULE 2: CLIENT HELLO
+
+   The client generates a fresh nonce.
+   ================================================== */
+
+rule Client_Hello:
+
+    [
+        ClientInitial(client_sk, gateway_pk),
+        Fr(~nc)
+    ]
+
+    --[
+        ClientHello(~nc)
+    ]->
+
+    [
+        ClientWaitHello(
+            client_sk,
+            gateway_pk,
+            ~nc
+        ),
+
+        Out(
+            <
+                'client_hello',
+                'client',
+                'gateway',
+                ~nc
+            >
+        )
+    ]
+
+
+/* ==================================================
+   RULE 3: GATEWAY HELLO
+
+   The gateway generates:
+   - Fresh nonce
+   - Ephemeral KEM private key
+   - Ephemeral KEM public key
+   ================================================== */
+
+rule Gateway_Hello:
+
+    [
+        GatewayInitial(gateway_sk, client_pk),
+
+        In(
+            <
+                'client_hello',
+                'client',
+                'gateway',
+                nc
+            >
+        ),
+
+        Fr(~ns),
+        Fr(~kem_sk)
+    ]
+
+    --[
+        GatewayHello(nc, ~ns, pk(~kem_sk))
+    ]->
+
+    [
+        GatewayWaitFinish(
+            gateway_sk,
+            client_pk,
+            nc,
+            ~ns,
+            ~kem_sk
+        ),
+
+        Out(
+            <
+                'gateway_hello',
+                nc,
+                ~ns,
+                pk(~kem_sk)
+            >
+        )
+    ]
+
+
+/* ==================================================
+   RULE 4: CLIENT FINISH
+
+   The client:
+   - Generates a fresh KEM shared secret
+   - Encapsulates it to the gateway KEM public key
+   - Constructs the authentication transcript
+   - Signs the transcript
+   - Derives a session key
+   ================================================== */
+
+rule Client_Finish:
+
+    let
+
+        ct = aenc(~ss, kem_pk)
+
+        transcript =
+            <
+                'PQSess-Phase14E',
+                'client',
+                'gateway',
+                nc,
+                ns,
+                kem_pk,
+                ct
+            >
+
+        session_key = kdf(~ss, transcript)
+
+    in
+
+    [
+        ClientWaitHello(
+            client_sk,
+            gateway_pk,
+            nc
+        ),
+
+        In(
+            <
+                'gateway_hello',
+                nc,
+                ns,
+                kem_pk
+            >
+        ),
+
+        Fr(~ss)
+    ]
+
+    --[
+        ClientSentFinish(
+            transcript,
+            session_key
+        )
+    ]->
+
+    [
+        ClientWaitConfirmation(
+            gateway_pk,
+            transcript,
+            session_key
+        ),
+
+        Out(
+            <
+                'client_finish',
+                ct,
+                sign(
+                    <'client', transcript>,
+                    client_sk
+                )
+            >
+        )
+    ]
+
+
+/* ==================================================
+   RULE 5: GATEWAY VERIFIES CLIENT
+
+   The gateway:
+   - Reconstructs the transcript
+   - Verifies the client's signature
+   - Decapsulates the shared secret
+   - Derives its session key
+   ================================================== */
+
+rule Gateway_Verify_Client:
+
+    let
+
+        transcript =
+            <
+                'PQSess-Phase14E',
+                'client',
+                'gateway',
+                nc,
+                ns,
+                pk(kem_sk),
+                ct
+            >
+
+        shared_secret = adec(ct, kem_sk)
+
+        session_key = kdf(
+            shared_secret,
+            transcript
+        )
+
+    in
+
+    [
+        GatewayWaitFinish(
+            gateway_sk,
+            client_pk,
+            nc,
+            ns,
+            kem_sk
+        ),
+
+        In(
+            <
+                'client_finish',
+                ct,
+                client_signature
+            >
+        )
+    ]
+
+    --[
+        Eq(
+            verify(
+                client_signature,
+                <'client', transcript>,
+                client_pk
+            ),
+            true
+        ),
+
+        GatewayAccepted(
+            transcript,
+            session_key
+        )
+    ]->
+
+    [
+        GatewayCompleted(
+            transcript,
+            session_key
+        ),
+
+        Out(
+            <
+                'gateway_finish',
+
+                sign(
+                    <'gateway', transcript>,
+                    gateway_sk
+                ),
+
+                senc(
+                    <'confirmed', transcript>,
+                    session_key
+                )
+            >
+        )
+    ]
+
+
+/* ==================================================
+   RULE 6: CLIENT VERIFIES GATEWAY
+
+   The client verifies:
+   - Gateway signature
+   - Session-key confirmation
+
+   The client accepts only after both checks.
+   ================================================== */
+
+rule Client_Verify_Gateway:
+
+    [
+        ClientWaitConfirmation(
+            gateway_pk,
+            transcript,
+            session_key
+        ),
+
+        In(
+            <
+                'gateway_finish',
+                gateway_signature,
+                confirmation
+            >
+        )
+    ]
+
+    --[
+        Eq(
+            verify(
+                gateway_signature,
+                <'gateway', transcript>,
+                gateway_pk
+            ),
+            true
+        ),
+
+        Eq(
+            sdec(
+                confirmation,
+                session_key
+            ),
+            <'confirmed', transcript>
+        ),
+
+        ClientAuthenticated(
+            transcript,
+            session_key
+        )
+    ]->
+
+    [
+        ClientCompleted(
+            transcript,
+            session_key
+        )
+    ]
+
+
+/* ==================================================
+   LEMMA 1: A COMPLETE HANDSHAKE IS POSSIBLE
+   ================================================== */
+
+lemma complete_handshake_possible:
+    exists-trace
+    "
+        Ex transcript key #i #j.
+
+            GatewayAccepted(
+                transcript,
+                key
+            ) @ #i
+
+            &
+
+            ClientAuthenticated(
+                transcript,
+                key
+            ) @ #j
+
+            &
+
+            #i < #j
+    "
+
+
+/* ==================================================
+   LEMMA 2: CLIENT AUTHENTICATION AGREEMENT
+
+   Gateway acceptance requires a matching
+   client finish message.
+   ================================================== */
+
+lemma gateway_authenticates_client:
+    all-traces
+    "
+        All transcript key #i.
+
+            GatewayAccepted(
+                transcript,
+                key
+            ) @ #i
+
+            ==>
+
+            (
+                Ex #j.
+
+                    ClientSentFinish(
+                        transcript,
+                        key
+                    ) @ #j
+
+                    &
+
+                    #j < #i
+            )
+    "
+
+
+/* ==================================================
+   LEMMA 3: GATEWAY AUTHENTICATION AGREEMENT
+
+   Client authentication requires a matching
+   gateway acceptance.
+   ================================================== */
+
+lemma client_authenticates_gateway:
+    all-traces
+    "
+        All transcript key #i.
+
+            ClientAuthenticated(
+                transcript,
+                key
+            ) @ #i
+
+            ==>
+
+            (
+                Ex #j.
+
+                    GatewayAccepted(
+                        transcript,
+                        key
+                    ) @ #j
+
+                    &
+
+                    #j < #i
+            )
+    "
+
+
+/* ==================================================
+   LEMMA 4: SESSION-KEY SECRECY
+
+   The attacker should not obtain a key accepted
+   by the client in an uncompromised exchange.
+   ================================================== */
+
+lemma session_key_secrecy:
+    all-traces
+    "
+        All transcript key #i.
+
+            ClientAuthenticated(
+                transcript,
+                key
+            ) @ #i
+
+            ==>
+
+            not (
+                Ex #j.
+                    K(key) @ #j
+            )
+    "
+
+
+/* ==================================================
+   LEMMA 5: SESSION-KEY AGREEMENT
+
+   A completed client session must correspond
+   to a gateway session with the same key.
+   ================================================== */
+
+lemma session_key_agreement:
+    all-traces
+    "
+        All transcript key #i.
+
+            ClientAuthenticated(
+                transcript,
+                key
+            ) @ #i
+
+            ==>
+
+            (
+                Ex #j.
+
+                    GatewayAccepted(
+                        transcript,
+                        key
+                    ) @ #j
+
+                    &
+
+                    #j < #i
+            )
+    "
+
+end

@@ -1,0 +1,783 @@
+theory PQSess_Phase14_Combined
+
+begin
+
+/*
+ Phase 14F: Combined Session Lifecycle
+
+ This model combines:
+
+ 1. Fresh session establishment
+ 2. First authenticated renewal
+ 3. Second authenticated renewal
+ 4. Session-key compromise
+ 5. Revocation
+ 6. Fresh recovery
+
+ Full authentication is abstracted as the
+ establishment of a fresh session identifier
+ and fresh shared secret.
+
+ The model does not repeat the ML-KEM and
+ ML-DSA handshake verification.
+
+ Renewal proofs are represented by symbolic
+ MAC operations.
+
+ Two renewal rounds are modeled explicitly.
+
+ This is a bounded symbolic lifecycle model.
+*/
+
+functions: mac/2, next/2
+
+
+/* ==========================================
+   RULE 1: FRESH AUTHENTICATION
+   ========================================== */
+
+rule Full_Authentication:
+
+    [
+        Fr(~sid),
+        Fr(~key)
+    ]
+
+    --[
+        FullAuth(~sid, ~key)
+    ]->
+
+    [
+        ClientReady0(~sid, ~key),
+        GatewayReady0(~sid, ~key),
+        Out(~sid)
+    ]
+
+
+/* ==========================================
+   RULE 2: CLIENT REQUESTS FIRST RENEWAL
+   ========================================== */
+
+rule Client_Renewal_1:
+
+    [
+        ClientReady0(sid, key),
+        Fr(~nc)
+    ]
+
+    --[
+        ClientSent1(sid, key, ~nc)
+    ]->
+
+    [
+        ClientWaiting1(sid, key, ~nc),
+
+        Out(
+            <
+                sid,
+                ~nc,
+                mac(key, <'request1', sid, ~nc>)
+            >
+        )
+    ]
+
+
+/* ==========================================
+   RULE 3: GATEWAY VERIFIES FIRST RENEWAL
+   ========================================== */
+
+rule Gateway_Verify_1:
+
+    [
+        GatewayReady0(sid, key),
+
+        In(
+            <
+                sid,
+                nc,
+                mac(key, <'request1', sid, nc>)
+            >
+        ),
+
+        Fr(~ns)
+    ]
+
+    --[
+        GatewayAccepted1(sid, key, nc)
+    ]->
+
+    [
+        GatewayWaiting1(sid, key, nc, ~ns),
+
+        Out(
+            <
+                sid,
+                nc,
+                ~ns,
+                mac(key, <'response1', sid, nc, ~ns>)
+            >
+        )
+    ]
+
+
+/* ==========================================
+   RULE 4: CLIENT CONFIRMS FIRST RENEWAL
+   ========================================== */
+
+rule Client_Confirm_1:
+
+    let
+
+        newkey = next(key, <nc, ns>)
+
+    in
+
+    [
+        ClientWaiting1(sid, key, nc),
+
+        In(
+            <
+                sid,
+                nc,
+                ns,
+                mac(key, <'response1', sid, nc, ns>)
+            >
+        )
+    ]
+
+    --[
+        ClientCommitted1(sid, newkey)
+    ]->
+
+    [
+        ClientReady1(sid, newkey),
+
+        Out(
+            mac(
+                newkey,
+                <'ack1', sid, nc, ns>
+            )
+        )
+    ]
+
+
+/* ==========================================
+   RULE 5: GATEWAY COMMITS FIRST RENEWAL
+   ========================================== */
+
+rule Gateway_Commit_1:
+
+    let
+
+        newkey = next(key, <nc, ns>)
+
+    in
+
+    [
+        GatewayWaiting1(sid, key, nc, ns),
+
+        In(
+            mac(
+                newkey,
+                <'ack1', sid, nc, ns>
+            )
+        )
+    ]
+
+    --[
+        GatewayCommitted1(sid, newkey)
+    ]->
+
+    [
+        GatewayReady1(sid, newkey)
+    ]
+
+
+/* ==========================================
+   RULE 6: CLIENT REQUESTS SECOND RENEWAL
+   ========================================== */
+
+rule Client_Renewal_2:
+
+    [
+        ClientReady1(sid, key),
+        Fr(~nc)
+    ]
+
+    --[
+        ClientSent2(sid, key, ~nc)
+    ]->
+
+    [
+        ClientWaiting2(sid, key, ~nc),
+
+        Out(
+            <
+                sid,
+                ~nc,
+                mac(key, <'request2', sid, ~nc>)
+            >
+        )
+    ]
+
+
+/* ==========================================
+   RULE 7: GATEWAY VERIFIES SECOND RENEWAL
+   ========================================== */
+
+rule Gateway_Verify_2:
+
+    [
+        GatewayReady1(sid, key),
+
+        In(
+            <
+                sid,
+                nc,
+                mac(key, <'request2', sid, nc>)
+            >
+        ),
+
+        Fr(~ns)
+    ]
+
+    --[
+        GatewayAccepted2(sid, key, nc)
+    ]->
+
+    [
+        GatewayWaiting2(sid, key, nc, ~ns),
+
+        Out(
+            <
+                sid,
+                nc,
+                ~ns,
+                mac(key, <'response2', sid, nc, ~ns>)
+            >
+        )
+    ]
+
+
+/* ==========================================
+   RULE 8: CLIENT CONFIRMS SECOND RENEWAL
+   ========================================== */
+
+rule Client_Confirm_2:
+
+    let
+
+        newkey = next(key, <nc, ns>)
+
+    in
+
+    [
+        ClientWaiting2(sid, key, nc),
+
+        In(
+            <
+                sid,
+                nc,
+                ns,
+                mac(key, <'response2', sid, nc, ns>)
+            >
+        )
+    ]
+
+    --[
+        ClientCommitted2(sid, newkey)
+    ]->
+
+    [
+        ClientReady2(sid, newkey),
+
+        Out(
+            mac(
+                newkey,
+                <'ack2', sid, nc, ns>
+            )
+        )
+    ]
+
+
+/* ==========================================
+   RULE 9: GATEWAY COMMITS SECOND RENEWAL
+   ========================================== */
+
+rule Gateway_Commit_2:
+
+    let
+
+        newkey = next(key, <nc, ns>)
+
+    in
+
+    [
+        GatewayWaiting2(sid, key, nc, ns),
+
+        In(
+            mac(
+                newkey,
+                <'ack2', sid, nc, ns>
+            )
+        )
+    ]
+
+    --[
+        GatewayCommitted2(sid, newkey)
+    ]->
+
+    [
+        GatewayReady2(sid, newkey)
+    ]
+
+
+/* ==========================================
+   RULE 10: COMPROMISE INITIAL SESSION KEY
+   ========================================== */
+
+rule Compromise_Initial_Key:
+
+    [
+        GatewayReady0(sid, key)
+    ]
+
+    --[
+        Compromise(sid, key)
+    ]->
+
+    [
+        CompromisedSession(sid, key),
+        Out(key)
+    ]
+
+
+/* ==========================================
+   RULE 11: COMPROMISE AFTER TWO RENEWALS
+   ========================================== */
+
+rule Compromise_Renewed_Key:
+
+    [
+        GatewayReady2(sid, key)
+    ]
+
+    --[
+        Compromise(sid, key)
+    ]->
+
+    [
+        CompromisedSession(sid, key),
+        Out(key)
+    ]
+
+
+/* ==========================================
+   RULE 12: REVOKE INITIAL SESSION
+   ========================================== */
+
+rule Revoke_Initial:
+
+    [
+        GatewayReady0(sid, key)
+    ]
+
+    --[
+        Revoked(sid)
+    ]->
+
+    [
+        RevokedSession(sid)
+    ]
+
+
+/* ==========================================
+   RULE 13: REVOKE PENDING RENEWAL
+   ========================================== */
+
+rule Revoke_Pending:
+
+    [
+        GatewayWaiting1(sid, key, nc, ns)
+    ]
+
+    --[
+        Revoked(sid)
+    ]->
+
+    [
+        RevokedSession(sid)
+    ]
+
+
+/* ==========================================
+   RULE 14: REVOKE AFTER FIRST RENEWAL
+   ========================================== */
+
+rule Revoke_After_First:
+
+    [
+        GatewayReady1(sid, key)
+    ]
+
+    --[
+        Revoked(sid)
+    ]->
+
+    [
+        RevokedSession(sid)
+    ]
+
+
+/* ==========================================
+   RULE 15: REVOKE SECOND PENDING RENEWAL
+   ========================================== */
+
+rule Revoke_Second_Pending:
+
+    [
+        GatewayWaiting2(sid, key, nc, ns)
+    ]
+
+    --[
+        Revoked(sid)
+    ]->
+
+    [
+        RevokedSession(sid)
+    ]
+
+
+/* ==========================================
+   RULE 16: REVOKE AFTER SECOND RENEWAL
+   ========================================== */
+
+rule Revoke_After_Second:
+
+    [
+        GatewayReady2(sid, key)
+    ]
+
+    --[
+        Revoked(sid)
+    ]->
+
+    [
+        RevokedSession(sid)
+    ]
+
+
+/* ==========================================
+   RULE 17: FRESH RECOVERY AFTER COMPROMISE
+   ========================================== */
+
+rule Fresh_Recovery:
+
+    [
+        CompromisedSession(old_sid, old_key),
+
+        Fr(~new_sid),
+        Fr(~new_key)
+    ]
+
+    --[
+        Recovered(
+            old_sid,
+            ~new_sid,
+            ~new_key
+        )
+    ]->
+
+    [
+        RecoveredSession(
+            ~new_sid,
+            ~new_key
+        ),
+
+        Out(~new_sid)
+    ]
+
+
+/* ==========================================
+   PROPERTY 1: TWO RENEWALS ARE POSSIBLE
+   ========================================== */
+
+lemma two_renewals_possible:
+
+    exists-trace
+
+    "
+        Ex sid key1 key2 #i #j.
+
+            GatewayCommitted1(
+                sid,
+                key1
+            ) @ #i
+
+            &
+
+            GatewayCommitted2(
+                sid,
+                key2
+            ) @ #j
+
+            &
+
+            #i < #j
+    "
+
+
+/* ==========================================
+   PROPERTY 2: FIRST RENEWAL AUTHENTICATION
+   ========================================== */
+
+lemma first_renewal_authentication:
+
+    all-traces
+
+    "
+        All sid key nc #i.
+
+            GatewayAccepted1(
+                sid,
+                key,
+                nc
+            ) @ #i
+
+            ==>
+
+            (
+                Ex #j.
+
+                    ClientSent1(
+                        sid,
+                        key,
+                        nc
+                    ) @ #j
+
+                    & #j < #i
+            )
+    "
+
+
+/* ==========================================
+   PROPERTY 3: SECOND RENEWAL AUTHENTICATION
+   ========================================== */
+
+lemma second_renewal_authentication:
+
+    all-traces
+
+    "
+        All sid key nc #i.
+
+            GatewayAccepted2(
+                sid,
+                key,
+                nc
+            ) @ #i
+
+            ==>
+
+            (
+                Ex #j.
+
+                    ClientSent2(
+                        sid,
+                        key,
+                        nc
+                    ) @ #j
+
+                    & #j < #i
+            )
+    "
+
+
+/* ==========================================
+   PROPERTY 4: FIRST RENEWAL REPLAY PROTECTION
+   ========================================== */
+
+lemma first_renewal_replay_protection:
+
+    all-traces
+
+    "
+        All sid key1 key2 nc1 nc2 #i #j.
+
+            (
+                GatewayAccepted1(
+                    sid,
+                    key1,
+                    nc1
+                ) @ #i
+
+                &
+
+                GatewayAccepted1(
+                    sid,
+                    key2,
+                    nc2
+                ) @ #j
+            )
+
+            ==>
+
+            #i = #j
+    "
+
+
+/* ==========================================
+   PROPERTY 5: SECOND RENEWAL REPLAY PROTECTION
+   ========================================== */
+
+lemma second_renewal_replay_protection:
+
+    all-traces
+
+    "
+        All sid key1 key2 nc1 nc2 #i #j.
+
+            (
+                GatewayAccepted2(
+                    sid,
+                    key1,
+                    nc1
+                ) @ #i
+
+                &
+
+                GatewayAccepted2(
+                    sid,
+                    key2,
+                    nc2
+                ) @ #j
+            )
+
+            ==>
+
+            #i = #j
+    "
+
+
+/* ==========================================
+   PROPERTY 6: REVOCATION BLOCKS COMMIT
+   ========================================== */
+
+lemma revocation_blocks_commit:
+
+    all-traces
+
+    "
+        All sid key #i #j.
+
+            (
+                Revoked(sid) @ #i
+
+                &
+
+                GatewayCommitted2(
+                    sid,
+                    key
+                ) @ #j
+            )
+
+            ==>
+
+            #j < #i
+    "
+
+
+/* ==========================================
+   PROPERTY 7: REVOCATION BLOCKS FIRST COMMIT
+   ========================================== */
+
+lemma revocation_blocks_first_commit:
+
+    all-traces
+
+    "
+        All sid key #i #j.
+
+            (
+                Revoked(sid) @ #i
+
+                &
+
+                GatewayCommitted1(
+                    sid,
+                    key
+                ) @ #j
+            )
+
+            ==>
+
+            #j < #i
+    "
+
+
+/* ==========================================
+   PROPERTY 8: KEY COMPROMISE IS POSSIBLE
+   ========================================== */
+
+lemma key_compromise_possible:
+
+    exists-trace
+
+    "
+        Ex sid key #i.
+
+            Compromise(
+                sid,
+                key
+            ) @ #i
+    "
+
+
+/* ==========================================
+   PROPERTY 9: FRESH RECOVERY IS POSSIBLE
+   ========================================== */
+
+lemma fresh_recovery_possible:
+
+    exists-trace
+
+    "
+        Ex old_sid new_sid key #i.
+
+            Recovered(
+                old_sid,
+                new_sid,
+                key
+            ) @ #i
+    "
+
+
+/* ==========================================
+   PROPERTY 10: RECOVERY KEY SECRECY
+   ========================================== */
+
+lemma recovery_key_secrecy:
+
+    all-traces
+
+    "
+        All old_sid new_sid key #i #j.
+
+            (
+                Recovered(
+                    old_sid,
+                    new_sid,
+                    key
+                ) @ #i
+
+                &
+
+                K(key) @ #j
+            )
+
+            ==>
+
+            F
+    "
+
+end

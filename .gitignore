@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environments
+.venv/
+venv/
+env/
+pqc_iomt_env/
+
+# Temporary files
+*.tmp
+*.log
+*.bak
+.DS_Store
+
+# Compiled files
+*.o
+*.so
+*.a
+phase17_tls_native
+
+# Local credentials
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Large experimental outputs
+results/
+*.zip
+
+# Generated figures
+*.png
+*.pdf

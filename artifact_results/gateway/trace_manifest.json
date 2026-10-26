@@ -1,0 +1,1202 @@
+[
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r1.csv",
+    "sha256": "c7185149abc26a800e8029f5df458e3358cadbd5b59e58169491e85fb583c74d",
+    "devices": 100,
+    "trial": 1
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r2.csv",
+    "sha256": "6aed8c34f1f27f9368adcf22445563badb6b509220fc53479ab7536adbe0467e",
+    "devices": 100,
+    "trial": 2
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r3.csv",
+    "sha256": "e81efcce3f6f3ef63e88f796139571b7b39f41c40c59bfd9a2624bea4d65d710",
+    "devices": 100,
+    "trial": 3
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r4.csv",
+    "sha256": "1281209dd8ad169b63202cf1f91cc204a63eeb6b0784b1ed1b220c5a1083d3b1",
+    "devices": 100,
+    "trial": 4
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r5.csv",
+    "sha256": "6783b5e55b23dc996fd037d814f7083ce5851290f088c8ef396e00e4f7526384",
+    "devices": 100,
+    "trial": 5
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r6.csv",
+    "sha256": "279fb59a347d1acf61c574f0d4b16f2d6a030da2f3f2364f5043dcb7ec640514",
+    "devices": 100,
+    "trial": 6
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r7.csv",
+    "sha256": "69e3f371fa8aa19d0b665be704624401116aeaca7962b8ee49a568cd85c64352",
+    "devices": 100,
+    "trial": 7
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r8.csv",
+    "sha256": "5837fcad2483be09b47d64a48299ce53db077ba33b81c5e95d22568976cd97f4",
+    "devices": 100,
+    "trial": 8
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r9.csv",
+    "sha256": "b3dd844497eaa2d5fbb921e9221165f88507afab274a2c3634d05c054e621492",
+    "devices": 100,
+    "trial": 9
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r10.csv",
+    "sha256": "888072507e7d1f00ae7df618fed9530338e936e0f54727737280479d4da7c771",
+    "devices": 100,
+    "trial": 10
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r11.csv",
+    "sha256": "a71e93825cc47a8ecacb3c68196b6dfd5bb9ebb9cfeacc758f708815be5cf69f",
+    "devices": 100,
+    "trial": 11
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r12.csv",
+    "sha256": "f0753eb83bbc1117be15fc3cddca6f458605d51acb139044821656d2727fce4e",
+    "devices": 100,
+    "trial": 12
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r13.csv",
+    "sha256": "1170d79a5e3d74e1f8b80e361564149850314d32035be39170626c2b62d3f630",
+    "devices": 100,
+    "trial": 13
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r14.csv",
+    "sha256": "9a3b22056eb700207c8691baefbfd902e80179aa185bc47d316ec6e4bba16598",
+    "devices": 100,
+    "trial": 14
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r15.csv",
+    "sha256": "e7cf79040dcc765857a194c6299b7505e767e8f29b8e6d5a813455f47fee8d47",
+    "devices": 100,
+    "trial": 15
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r16.csv",
+    "sha256": "11dfa3193af832be1cd53e22b30f470cfe05f534d91caa0e234edce34dbed05f",
+    "devices": 100,
+    "trial": 16
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r17.csv",
+    "sha256": "c31f7fb277534f072e1a000f3916546a0af19cb5198154297276ff3e658e01bc",
+    "devices": 100,
+    "trial": 17
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r18.csv",
+    "sha256": "87475556008b839ce349357e197a9c98dd9977006aa07be3f72ce0b57140d8e6",
+    "devices": 100,
+    "trial": 18
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r19.csv",
+    "sha256": "e3d7ee2eb41676a6c1a574c3b8996d684640084e56141ba8ec91d43b580c3cf7",
+    "devices": 100,
+    "trial": 19
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r20.csv",
+    "sha256": "5416fe9b31fda03fa675c1092e74ab110b23c45f6b62740d0a3a13d123fa92ff",
+    "devices": 100,
+    "trial": 20
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r21.csv",
+    "sha256": "6c1de2461be6852bde9abd9ca79058871bd5188373681a2ca1e4834c678705ed",
+    "devices": 100,
+    "trial": 21
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r22.csv",
+    "sha256": "ffe82e0c95aa3b4b6ef0e3044578840416bf6d8fe066a6813bcb60f4cc9c1244",
+    "devices": 100,
+    "trial": 22
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r23.csv",
+    "sha256": "7a2e9458712dd46a253a5c899b222c5a2716882df98a41bcf4af713516878a6a",
+    "devices": 100,
+    "trial": 23
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r24.csv",
+    "sha256": "3f11e5dbc4d5f7d2a5aea1bfae5f4ebe8d136470116d48d412419bfb10f04ed9",
+    "devices": 100,
+    "trial": 24
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r25.csv",
+    "sha256": "92d09896366c9aac93e14948dc036e330f8a44d0a5684b64489cb61af907f736",
+    "devices": 100,
+    "trial": 25
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r26.csv",
+    "sha256": "4eae077221e9c71e3af888da1665bfdbe629baa103e2b27eb8688bfd0b69c914",
+    "devices": 100,
+    "trial": 26
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r27.csv",
+    "sha256": "a81b079329fd24423e0feebe364d3e031b1c30e80b144ac07649f0b91f73c32e",
+    "devices": 100,
+    "trial": 27
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r28.csv",
+    "sha256": "8c2b637d1f6aa05b525478f532f909c18858865906767a494f6f2303d15f4403",
+    "devices": 100,
+    "trial": 28
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r29.csv",
+    "sha256": "89fdb71057b4b7f15ca6fc38ed23e2aa4057e4e66dbd210a1827ffc1d5b30acd",
+    "devices": 100,
+    "trial": 29
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r30.csv",
+    "sha256": "8fcb2f7ee16cbfc94f9413d25a493531637e38c18075c9df62a512fe22df871e",
+    "devices": 100,
+    "trial": 30
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r31.csv",
+    "sha256": "d356803a626af0d64f4bba362fd55a7ce08372d136fb649d208dd5338c9e4700",
+    "devices": 100,
+    "trial": 31
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r32.csv",
+    "sha256": "11b3011e238075c7d86d9386f74a0721465612a97b379756650423aa9bc27953",
+    "devices": 100,
+    "trial": 32
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r33.csv",
+    "sha256": "fdb15254217eb986ef069af3db5c232410a1e47c52a356c825eac26bba4be1c7",
+    "devices": 100,
+    "trial": 33
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r34.csv",
+    "sha256": "7aa52366e4102f033c082eab4fc9f34769e64a7ff2140e6ef84e2f7c50400e3b",
+    "devices": 100,
+    "trial": 34
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r35.csv",
+    "sha256": "3f5482abe0ab059e98f4dd2da2d8237a9cda7b0b0270ee79a33400266bb0daf4",
+    "devices": 100,
+    "trial": 35
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r36.csv",
+    "sha256": "cff49298d4a2b1bbd2968167e52b5a5f06edcd9b603b3716d5d822dbfe621aa9",
+    "devices": 100,
+    "trial": 36
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r37.csv",
+    "sha256": "f4d320e78c36f9a9061ae624678cf15f651088f4db5bee653a0ff4f32508cb72",
+    "devices": 100,
+    "trial": 37
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r38.csv",
+    "sha256": "ef816935e6e1186c5f60fcdf41ffb085cd28e1655f42745a5a41106fcdd641aa",
+    "devices": 100,
+    "trial": 38
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r39.csv",
+    "sha256": "30b22656c47bca4fecca0b3f19b901f654d7d8045fb8254f56db33a459abd4b5",
+    "devices": 100,
+    "trial": 39
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r40.csv",
+    "sha256": "084c0ea97c8b80544dc9e1407ca794a82ccdbe50a7973309a02864c81763ce13",
+    "devices": 100,
+    "trial": 40
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r41.csv",
+    "sha256": "ada0ac7b07e414723caf4c557c5505374b216b568cbefeb7f8af7af435a86bd9",
+    "devices": 100,
+    "trial": 41
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r42.csv",
+    "sha256": "ff0b28eb442c7a0c9205d9ea4ac056007544a9a99bace71c81904fa442dcffbe",
+    "devices": 100,
+    "trial": 42
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r43.csv",
+    "sha256": "479dab242452355cfcdf20e135388b72b2f64e023ca3f4657e62128f93401157",
+    "devices": 100,
+    "trial": 43
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r44.csv",
+    "sha256": "3b271ef0dd047ea1d2b9e6b0836fc0371d2344473d7328b9aaeea017eaf17628",
+    "devices": 100,
+    "trial": 44
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r45.csv",
+    "sha256": "3cc2ede37bb65847a40e7b18daf3ba9afbee87e527556ec103e2344facb7ebba",
+    "devices": 100,
+    "trial": 45
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r46.csv",
+    "sha256": "448b643c7741a638082685f95d63ab57d3bd3d6f957a4fe1d8978253db6e919d",
+    "devices": 100,
+    "trial": 46
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r47.csv",
+    "sha256": "bb7c60e83709db205a54eaa6d24d8761444aa135ce01fff1353587dffb486597",
+    "devices": 100,
+    "trial": 47
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r48.csv",
+    "sha256": "316cd8ba1b462aad39fa3b17eabd2c00e1002793bade32c7ae0b07d4bfa9c5a2",
+    "devices": 100,
+    "trial": 48
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r49.csv",
+    "sha256": "cdcf48ecdce34b657f5fe10ef23b29dfbfc3f81b0d86e649e76e1238168e3647",
+    "devices": 100,
+    "trial": 49
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r50.csv",
+    "sha256": "657e260a44c71644bf051d6afc1cecadfd5b55bd2a5f9381d0b5bd827690f67a",
+    "devices": 100,
+    "trial": 50
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r51.csv",
+    "sha256": "fde750e0c8df8319c244320986996d94f01158ec7f6d5e3868032a266454e69a",
+    "devices": 100,
+    "trial": 51
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r52.csv",
+    "sha256": "b5bca29124a45631d1731a9506cf1fe26be2307a7d3ffb4a3d322caf7260dc73",
+    "devices": 100,
+    "trial": 52
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r53.csv",
+    "sha256": "e5b937eaac70eca9177f34373ea4f15824c91f9dc71a014bf22e0663d619b754",
+    "devices": 100,
+    "trial": 53
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r54.csv",
+    "sha256": "228706748fe57a5a9607befdb5091647370d14527d13dfe10adaabdcab57d5ba",
+    "devices": 100,
+    "trial": 54
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r55.csv",
+    "sha256": "8259df4bdc9b6c385563f848b466b81b722e2581d72cda32219d098e1582a137",
+    "devices": 100,
+    "trial": 55
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r56.csv",
+    "sha256": "64c507a863a3c1cfd6880053b2335aa5dcae9f8bc8f60b3ecda5a0aaccaeb4f8",
+    "devices": 100,
+    "trial": 56
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r57.csv",
+    "sha256": "723c2f6a5c5a7577e2ede611eea67b538ddd4bd5a507e76fba68bf7efc64620e",
+    "devices": 100,
+    "trial": 57
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r58.csv",
+    "sha256": "0475e6654c25564cb8111a93637d98f213110733d0e80cf3ff656bb1bbaa5663",
+    "devices": 100,
+    "trial": 58
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r59.csv",
+    "sha256": "a693160f78c320702b6037aa15a71ec4ce3f36ef056e11a26fdcb6246c547aac",
+    "devices": 100,
+    "trial": 59
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r60.csv",
+    "sha256": "9cb90aec01a0856d8471455f81be9b19ecae0d2b8f72943e4df493f39823398e",
+    "devices": 100,
+    "trial": 60
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r61.csv",
+    "sha256": "91a9a400af15b71de9c9a5c6aa81f0382353bc97748602d3051ff5aca73c9d8b",
+    "devices": 100,
+    "trial": 61
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r62.csv",
+    "sha256": "8239bfe33995fcee8102c4b940a2d543dd0f5260c3b75383e8e778e4b3f72ee3",
+    "devices": 100,
+    "trial": 62
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r63.csv",
+    "sha256": "e545eebebbb60d4405f0c8542ce42d52a525ddbe9f3477cbb68855b53d7f77cf",
+    "devices": 100,
+    "trial": 63
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r64.csv",
+    "sha256": "be358a47a55e52f02c5f81e383447d4672208dc0466901df48f35f119c713f1a",
+    "devices": 100,
+    "trial": 64
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r65.csv",
+    "sha256": "3ff82c5dfe8ee137acff91bb272aebd7449613c74936f355692d0cda24434e96",
+    "devices": 100,
+    "trial": 65
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r66.csv",
+    "sha256": "d111acc95b5544d529fbee89c34e213805c9d6cfda003692f95501ce4b3e90b5",
+    "devices": 100,
+    "trial": 66
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r67.csv",
+    "sha256": "1f7d5d963a4a61e65308212660e01bdc3b90c46eb8f83df208af7d984e07b67f",
+    "devices": 100,
+    "trial": 67
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r68.csv",
+    "sha256": "bda40ff9632b2588ba416119b4a26bfab7ee1487eccb8376a260e9a8f693bc81",
+    "devices": 100,
+    "trial": 68
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r69.csv",
+    "sha256": "1506faadead4a9c7aeb96b3fb8b2112a75999e14e7b1407bea9c9afa7a2698ec",
+    "devices": 100,
+    "trial": 69
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r70.csv",
+    "sha256": "5e373bad697c2f3793a0b2546d3ae88632a34d426f3a0485c9d368c5dd63b532",
+    "devices": 100,
+    "trial": 70
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r71.csv",
+    "sha256": "082c5696ea271dbb25ab03eea75cdb8c54f0b98ced982d7ca2960b0b1ae32f2d",
+    "devices": 100,
+    "trial": 71
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r72.csv",
+    "sha256": "6f9d4fe8653862fcb0628e9c380b4ef2a2fff740be012f89e69722ecf3678a06",
+    "devices": 100,
+    "trial": 72
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r73.csv",
+    "sha256": "7a9ff63ff18d61086763c7fc1e81271c011bb131d2b06e22a35ef7f6e842445a",
+    "devices": 100,
+    "trial": 73
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r74.csv",
+    "sha256": "c5199c103fb4b356b4194b8465db22f1ddf2a6bf794d9b659f98718139477be5",
+    "devices": 100,
+    "trial": 74
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r75.csv",
+    "sha256": "079514a4d4ecb56740267d7bf9093f4f4e8f0fec25f41df5a8e0f3c308a489fa",
+    "devices": 100,
+    "trial": 75
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r76.csv",
+    "sha256": "db0eeff9a10f2527271a07f694cbedafb967d204153af3aa2d6b34f4ecd1321f",
+    "devices": 100,
+    "trial": 76
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r77.csv",
+    "sha256": "e939665a146b19f141451e2f25de532c9dd30f53f6bedf8f0f5208bc71dc025a",
+    "devices": 100,
+    "trial": 77
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r78.csv",
+    "sha256": "7e7d317f6aaeb17f02c09cfa11a552d9016a1a1789bc4a9604a76d229d1023ad",
+    "devices": 100,
+    "trial": 78
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r79.csv",
+    "sha256": "4f52ceaa8e112682b33aa682aacf59f0210ebb36b7970541b3366e124acdf84a",
+    "devices": 100,
+    "trial": 79
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r80.csv",
+    "sha256": "eaaf99fbbd1f875e08dc5a727266f60f2dbd35750070264a0fd09eead782cba2",
+    "devices": 100,
+    "trial": 80
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r81.csv",
+    "sha256": "89fb1ec1113d47ed466e46c04edbef6b08361ae075d0bf9dda27595c722325d4",
+    "devices": 100,
+    "trial": 81
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r82.csv",
+    "sha256": "d17b59b7e24476b54a63a69a0df6ce1dea2f60ef64d95fc7933a2616190f2aea",
+    "devices": 100,
+    "trial": 82
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r83.csv",
+    "sha256": "ddd6001bc13eb8f58513f25f2a94734e6418cfea6b9ce9e5c47b8f0912702a5e",
+    "devices": 100,
+    "trial": 83
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r84.csv",
+    "sha256": "048ae0103c1d39ce20946c2d229bb1ee21661b3d5d97167aa881c3edf611a6cb",
+    "devices": 100,
+    "trial": 84
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r85.csv",
+    "sha256": "2677edb4109d498e3bf27d1dbb4b161e327d73e0fc0402f5a4eb900519831934",
+    "devices": 100,
+    "trial": 85
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r86.csv",
+    "sha256": "40a203c748468f7b27487e7d51b7defd561d7bd7539ff92d40c117a5ca9e32e8",
+    "devices": 100,
+    "trial": 86
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r87.csv",
+    "sha256": "8e29408aa18bb7365cdf2c0c1273de05e830d5c6a2ae658ccfe0e81185122eab",
+    "devices": 100,
+    "trial": 87
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r88.csv",
+    "sha256": "d9fc9fb4570b83323ebe7e70ac9ab7f497f61922ddff224727ea90a01e93ad31",
+    "devices": 100,
+    "trial": 88
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r89.csv",
+    "sha256": "15d3238e09b068410a9079874dd0b078babeb93857ff3ebf83b6aedd24107b74",
+    "devices": 100,
+    "trial": 89
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r90.csv",
+    "sha256": "06611f4024d4e99dbaa160400fc762fb9fe609e21992707b09cad43e525bbd84",
+    "devices": 100,
+    "trial": 90
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r91.csv",
+    "sha256": "6f28b1aeaa192ae307f10cc0165e4d56212526b181b44fd387f4e9ca2a739fde",
+    "devices": 100,
+    "trial": 91
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r92.csv",
+    "sha256": "c409512aaf258298fce5c00e98f6f7df7f10ee00630e10b77dd0c1bae8f3f11a",
+    "devices": 100,
+    "trial": 92
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r93.csv",
+    "sha256": "566ee69a1fd767ed0049e125228e481707a7783c32d0a2e268a2396c96c930c4",
+    "devices": 100,
+    "trial": 93
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r94.csv",
+    "sha256": "9f8000d98a36e359af2a658443bf2e8e0c9046bc6f3f4a183ff495c3049b67fd",
+    "devices": 100,
+    "trial": 94
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r95.csv",
+    "sha256": "9b148d382c7c87b8b55fe94e8d80ecaabe526861db34a8e22d2954a888736aab",
+    "devices": 100,
+    "trial": 95
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r96.csv",
+    "sha256": "461ccb9afab395b2b99ff6d51778485b347afc4afc5f033ae778ce126c7eb414",
+    "devices": 100,
+    "trial": 96
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r97.csv",
+    "sha256": "ee20150ce7f69ec80475b0bd0b95f3caaebf0dfb46a6296d2ce4f5f4f744083b",
+    "devices": 100,
+    "trial": 97
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r98.csv",
+    "sha256": "cd5380819ca9db40204818c63eca35730c5c45331eca72f0e92d4ec7e007c685",
+    "devices": 100,
+    "trial": 98
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r99.csv",
+    "sha256": "cae08547bf99384d6520e7b59f4cedccc4d3590796e3782e59f795ff2de0220b",
+    "devices": 100,
+    "trial": 99
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n100_r100.csv",
+    "sha256": "7bc8f8f1c5dfcaeab15edbb2df02486141def087a5863945a849e515c8bc4f07",
+    "devices": 100,
+    "trial": 100
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r1.csv",
+    "sha256": "1adc4d7233c6e8dac500ff682136aef4da1aa9500a01ff3348724f4477630d4c",
+    "devices": 500,
+    "trial": 1
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r2.csv",
+    "sha256": "bda8f4fa53c812f7aadc5e2075b1fa2f23b896fb5abd4a5d619c38945ba43ac7",
+    "devices": 500,
+    "trial": 2
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r3.csv",
+    "sha256": "725b999f8e7bb12073700c285f6e55d1e3983a7ea63cb4c71df7b244ad59ab7f",
+    "devices": 500,
+    "trial": 3
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r4.csv",
+    "sha256": "45f33c675ad9214b460faf09a5084e7ada2c2241d78b21df50492b27608e2ea5",
+    "devices": 500,
+    "trial": 4
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r5.csv",
+    "sha256": "7128a725d4d549c113d8a81427c6a7d56c87d55c8fe8f8ae8770bd45a85b504a",
+    "devices": 500,
+    "trial": 5
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r6.csv",
+    "sha256": "a0b45322430a1528c9316e4e1c4e3af78bc69b629050b42affb2b6b0f27c75ad",
+    "devices": 500,
+    "trial": 6
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r7.csv",
+    "sha256": "eb1e8219c5e13c971af3e08ca7ed37d8c2fe963c51817523dd0d58e0ed17bd2b",
+    "devices": 500,
+    "trial": 7
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r8.csv",
+    "sha256": "a3c640ad559fffba225e2f2ad3dd0ac23ffadfa240ec75e296976f1753a26083",
+    "devices": 500,
+    "trial": 8
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r9.csv",
+    "sha256": "b64abd3b929ac97498144f7e75666f99279a1345635d93e63ebe9920c37fd8f6",
+    "devices": 500,
+    "trial": 9
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r10.csv",
+    "sha256": "9f2be844e3cb0732f88ab27a63f6982eb8331c5cad44adf2cb1ca0ea2ceb28d9",
+    "devices": 500,
+    "trial": 10
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r11.csv",
+    "sha256": "df447703b9bf5b2d14ea4b5308c457f14c6a7b2801682a92387b44562e09dc1c",
+    "devices": 500,
+    "trial": 11
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r12.csv",
+    "sha256": "f14f3c2b906e2dca8bd507364aa869cfb2440daa6946370415f1a888a0a4b692",
+    "devices": 500,
+    "trial": 12
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r13.csv",
+    "sha256": "ce95e0710055fdb231592cf1a72665463528ab84bafecab7eb14cb95b36a734e",
+    "devices": 500,
+    "trial": 13
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r14.csv",
+    "sha256": "4bb63aa22d38c19241179e32d3dea7fb8beb4972068fd4f3795fa059c9581273",
+    "devices": 500,
+    "trial": 14
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r15.csv",
+    "sha256": "d2ad6c41124d0142a6405b31139119d3da7a781f72e212b1a99bc3582a49dd56",
+    "devices": 500,
+    "trial": 15
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r16.csv",
+    "sha256": "94ed037e1bcda765b94d15800602350b456c4ea19e3858f93e989f31b42b06b7",
+    "devices": 500,
+    "trial": 16
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r17.csv",
+    "sha256": "c47cc96d0a2d93377d84c98e385e60d4a710ad6e5b75a51d0245866967daf629",
+    "devices": 500,
+    "trial": 17
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r18.csv",
+    "sha256": "af3dcaf9b79262b73c1fae3fe0044f1a812e79830517df6c5a6b5f3870c445ce",
+    "devices": 500,
+    "trial": 18
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r19.csv",
+    "sha256": "c2b0a3fc7a24aab27b6903055a5c648dfa786791d73a71b5b7861ae9cb13e97e",
+    "devices": 500,
+    "trial": 19
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r20.csv",
+    "sha256": "a4b1ce3914a2a918268f781dae6dcdd2109738fa8ab31fb3b17e1225f67b4f7c",
+    "devices": 500,
+    "trial": 20
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r21.csv",
+    "sha256": "6f88685dc18cac928c88cafbaf37ed63e2dac97dce762f4a3510d4f9e974e43f",
+    "devices": 500,
+    "trial": 21
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r22.csv",
+    "sha256": "79b0e75f9f07084f7f007a7e8892223d48c3273d8a0a5e70beee125745f955b9",
+    "devices": 500,
+    "trial": 22
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r23.csv",
+    "sha256": "7a78fb8361ad187e67cd5e2dbb103970efa253d741f937dc62356dc341d0c0b5",
+    "devices": 500,
+    "trial": 23
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r24.csv",
+    "sha256": "3964d3231483b9d6d10fe57435a2c9bb3ab42ad24d284662751e9d6282ddd364",
+    "devices": 500,
+    "trial": 24
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r25.csv",
+    "sha256": "62608db11a815fe9076e063b352612e2d9284c423a01fbcd7aea274643c82b47",
+    "devices": 500,
+    "trial": 25
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r26.csv",
+    "sha256": "526c51aa72ba4c8f743a851d1bdbe32a825f2bf91d64ad1caf671216e22cce1a",
+    "devices": 500,
+    "trial": 26
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r27.csv",
+    "sha256": "b0a9bd7c91c026e206ab9c30cbc40583f775c56afb99260331df396948e39ed6",
+    "devices": 500,
+    "trial": 27
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r28.csv",
+    "sha256": "52ee2cb5b31896c6646d92cf894c2ea2c06ad2a4bc7fd57f62754ec947c0d2fd",
+    "devices": 500,
+    "trial": 28
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r29.csv",
+    "sha256": "53ed701b851b570d5e6f219970fdca0391a63eed1c10c562cc76a9954809f9bd",
+    "devices": 500,
+    "trial": 29
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r30.csv",
+    "sha256": "b3c9355fb51a33219f809f3e5a4d27293ac20a5ed9323a5e1f8cd52c870c33b1",
+    "devices": 500,
+    "trial": 30
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r31.csv",
+    "sha256": "be5599f9f47e1112ddbfd9634f1f23edef68bfb18b4606c69082355b50251f46",
+    "devices": 500,
+    "trial": 31
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r32.csv",
+    "sha256": "d9efac9eb39d1b7df9c2b1a03395c050757764fb6e93399531aafac8a7d66b2d",
+    "devices": 500,
+    "trial": 32
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r33.csv",
+    "sha256": "899a54c32da9726e519d4c6629ac951dbb43da7a81fc67de90be548a556139f2",
+    "devices": 500,
+    "trial": 33
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r34.csv",
+    "sha256": "3aed11e812ba33321c1e084a387d07dff5762a2b5d8c52ab34a5536a901a5e45",
+    "devices": 500,
+    "trial": 34
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r35.csv",
+    "sha256": "3685817c72466a5f1283cc6857d7e93fa46af3f8bbd42654bf9b9205dc9054db",
+    "devices": 500,
+    "trial": 35
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r36.csv",
+    "sha256": "9e54b2ca3c7274d7f8d0a00f1c0d0e45ca4f5225d5ac785d4f106c000f87ba27",
+    "devices": 500,
+    "trial": 36
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r37.csv",
+    "sha256": "283016a483ed86a532f289952e67011e0e992a9df36e473c9fa4df4bef983ccc",
+    "devices": 500,
+    "trial": 37
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r38.csv",
+    "sha256": "711f361f221a6541779290937a7c19cdc067f0497346c2cb1c20a08d8f2c068a",
+    "devices": 500,
+    "trial": 38
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r39.csv",
+    "sha256": "e6d9c6f86fced1fb6df099820806f450428327edc3060e0b406facfc2086d836",
+    "devices": 500,
+    "trial": 39
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r40.csv",
+    "sha256": "6aad72e59964257a55caff283ee674d48de6d0ce937a1fcc026abb64dc7ed567",
+    "devices": 500,
+    "trial": 40
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r41.csv",
+    "sha256": "8bf0895a9c99e51047809f926d81d36f9d50892e2726d96f787a6c418bab2a98",
+    "devices": 500,
+    "trial": 41
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r42.csv",
+    "sha256": "4af3406836f9e08f17bb186f265257878aad69b7621d343b729ddd19c3b64a07",
+    "devices": 500,
+    "trial": 42
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r43.csv",
+    "sha256": "dc6a44a4458de631044799a762d531026448ec3c79f82b4cffaeaab85ebf4304",
+    "devices": 500,
+    "trial": 43
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r44.csv",
+    "sha256": "fadf773d7ed42b361bc8a3d57ae3f69ee355d2534069cfaeb3414514f5b80d5a",
+    "devices": 500,
+    "trial": 44
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r45.csv",
+    "sha256": "1710524f361eff27ec29c2266ba7535b17f5a7ca895394ec6752124c74109384",
+    "devices": 500,
+    "trial": 45
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r46.csv",
+    "sha256": "f43844c57e5f00f7a28bf12f4935c0d6b27f2b0c191b8e397b9371b5fd27aac9",
+    "devices": 500,
+    "trial": 46
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r47.csv",
+    "sha256": "e75a071b789b13e427fd9a3f7182e0795520674dfebaf289dab50ce82c12f3a3",
+    "devices": 500,
+    "trial": 47
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r48.csv",
+    "sha256": "e5be1adf16997f4b8b88ae542bbc10d2c1ed01ac70acb0ab7a0f9015fc06ae36",
+    "devices": 500,
+    "trial": 48
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r49.csv",
+    "sha256": "e0edb59b234c782f076a5dfc2fd2c75f3f9c05c83776adcbdc2c4d171ea31e93",
+    "devices": 500,
+    "trial": 49
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r50.csv",
+    "sha256": "a78f20c6b258a7d46680be47376829511a77341c2b606534aac9fbc74d7b0f92",
+    "devices": 500,
+    "trial": 50
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r51.csv",
+    "sha256": "cc9893ffa11ab3fbe117badb0792b319baf7c98c0ff711fc3ddf5e6fef18c9b2",
+    "devices": 500,
+    "trial": 51
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r52.csv",
+    "sha256": "5f3dfe4ebaa9b1b472ab52418e1fdf89170c1627b5a34935f01ceae84bc67935",
+    "devices": 500,
+    "trial": 52
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r53.csv",
+    "sha256": "a705e170d799afa9f137e2c12738d422ab8ea4125b04d5a00fe040a3e4459ea7",
+    "devices": 500,
+    "trial": 53
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r54.csv",
+    "sha256": "d8691f52c8bdced7de953f98eaa77b695e9ce9c92597b53f5b19e2a212c6a908",
+    "devices": 500,
+    "trial": 54
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r55.csv",
+    "sha256": "a47d008ad9572bbd6abf68367bda153eb771bb361cd43e838544c968c2c0bdbb",
+    "devices": 500,
+    "trial": 55
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r56.csv",
+    "sha256": "0122899eff0fbb032ab6aeb7c66237bf7331d4452f30a38a063425a6264ff737",
+    "devices": 500,
+    "trial": 56
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r57.csv",
+    "sha256": "44818bfe00442d022e62c74b72048cacd038787b9971f34bb65ffb768d55ae2f",
+    "devices": 500,
+    "trial": 57
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r58.csv",
+    "sha256": "9728deebe79f7d5f9bf256b33a6064f836863bea4caf3d302702888c712769fd",
+    "devices": 500,
+    "trial": 58
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r59.csv",
+    "sha256": "2623088f29d8f8e1e5aeca2d8a2553c7bce381e84c7b9be905719e63cbffbc9f",
+    "devices": 500,
+    "trial": 59
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r60.csv",
+    "sha256": "f2dc1b65d29145196208beca7b31b60d3483644eded583f4c11b01308c2ba50e",
+    "devices": 500,
+    "trial": 60
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r61.csv",
+    "sha256": "e55d50433329b5d01be406a4efd0f36b97f9b4a9a553768ee70916e6f366e160",
+    "devices": 500,
+    "trial": 61
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r62.csv",
+    "sha256": "00bcc585ae0d734184e550804531d312c0306dbc4ceb4e1e20a8d08923265e82",
+    "devices": 500,
+    "trial": 62
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r63.csv",
+    "sha256": "2243b61aa122a8bd67ae2381da0ad2b8aafb603dbe2bc5a6e9f10d648a809246",
+    "devices": 500,
+    "trial": 63
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r64.csv",
+    "sha256": "433bb592db22c3bb76e3eabdfe14647366264606614a58020f08064bd9a3769b",
+    "devices": 500,
+    "trial": 64
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r65.csv",
+    "sha256": "4bb50cce94ec67385fbb2120ae55a4d699ed8eac3fa623cd9aff7f5a2a75efab",
+    "devices": 500,
+    "trial": 65
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r66.csv",
+    "sha256": "4e05ed829f70f0ca3b47400061015cd258d0237b7fdde1de77797e363cc3fd5b",
+    "devices": 500,
+    "trial": 66
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r67.csv",
+    "sha256": "bf73a1394a9dc2ecffd5df6453383ea27b6aef917143dacfe5b6be3b28df229a",
+    "devices": 500,
+    "trial": 67
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r68.csv",
+    "sha256": "e5b875fec9bcb7dee5c57410be5761ae30b1ae829d4168a4f7acb6f4e88799d7",
+    "devices": 500,
+    "trial": 68
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r69.csv",
+    "sha256": "a04d1e31a325b220fc268f019a5a43136643644d1ab7dfc8fadd02f38c55cfcf",
+    "devices": 500,
+    "trial": 69
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r70.csv",
+    "sha256": "ee018e69ba885ab56278f44474ef94cf7c4a5d74948fd96a7d8b150c5c4a1d62",
+    "devices": 500,
+    "trial": 70
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r71.csv",
+    "sha256": "00b08b4e90d9eb76eb37630825fce6863fddadc119db6d205a0f59617053234c",
+    "devices": 500,
+    "trial": 71
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r72.csv",
+    "sha256": "a3c8d091518503bc0576a9adaeb01420fc480d29e012740d9a3e1632090501c4",
+    "devices": 500,
+    "trial": 72
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r73.csv",
+    "sha256": "98f792d66af9233bfbdd48db0a9989912a8e0cc1b8d279ae76f2307f0ea53cc6",
+    "devices": 500,
+    "trial": 73
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r74.csv",
+    "sha256": "29009ae27cfde096eba0e3c58dc20870207560a52e151a76c4cd727827b722aa",
+    "devices": 500,
+    "trial": 74
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r75.csv",
+    "sha256": "4189b446ea7bcd118c2108a045c2d53fada80e4566dca2c2d7a3bfbfe944fbcf",
+    "devices": 500,
+    "trial": 75
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r76.csv",
+    "sha256": "4a947afbddac06acd2ce277cb0a92607524be863e89045c2a970b02d9bf53cfb",
+    "devices": 500,
+    "trial": 76
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r77.csv",
+    "sha256": "13e15866a4b309c15583a7bd46f7ecded60b67d5a6a4aa0a6520b0cb2ef9acbd",
+    "devices": 500,
+    "trial": 77
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r78.csv",
+    "sha256": "49afc9afc61e42e65e2801bcd0df890054da6e4c2695ec0c9ee13fea3cb8b292",
+    "devices": 500,
+    "trial": 78
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r79.csv",
+    "sha256": "e627cd32c881063f83f9ceae5f69564a6f5c47812d00dde573a6a856903c1693",
+    "devices": 500,
+    "trial": 79
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r80.csv",
+    "sha256": "db10c25e8a379d07b3e05edf42168a386d10f88120964a4ae37fe046a8b64378",
+    "devices": 500,
+    "trial": 80
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r81.csv",
+    "sha256": "9f79f6261b8dd92f962b598095bb3cb5eeb9b92386bda3cba747e4dd7494b4f4",
+    "devices": 500,
+    "trial": 81
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r82.csv",
+    "sha256": "7124fd795a94019f0bf11dbab4b038b505985375d5979831d83d86d98530e3ca",
+    "devices": 500,
+    "trial": 82
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r83.csv",
+    "sha256": "3fabf8de045faa6c52361b893f7be852f430887f98d9b0e5288986d802a5ad4d",
+    "devices": 500,
+    "trial": 83
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r84.csv",
+    "sha256": "27f0a899a2320bdfb2cc2a3fad230a711fd7f5bd4e821defe3889732c9e48794",
+    "devices": 500,
+    "trial": 84
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r85.csv",
+    "sha256": "3076bbf78316fe0e45e8c401857feb83ade78d1f07938f3ea40ece5edf386e19",
+    "devices": 500,
+    "trial": 85
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r86.csv",
+    "sha256": "cb72eac15823b800ea73d79401b09f3e103021752301c89bc5f8ed6ef9401364",
+    "devices": 500,
+    "trial": 86
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r87.csv",
+    "sha256": "8b9ebaa20282b1497a6cfbac7be1a0c2d74d091bee9ce2b947e25a376f145e92",
+    "devices": 500,
+    "trial": 87
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r88.csv",
+    "sha256": "2e61d12c01762e05d1e2628b28ef2edc691560121e24337361109904df7e5e22",
+    "devices": 500,
+    "trial": 88
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r89.csv",
+    "sha256": "8a098969c169b3146cdc06c65f2e4dff5eaf2e1b7c1d564d29cbdf3e514605e4",
+    "devices": 500,
+    "trial": 89
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r90.csv",
+    "sha256": "e35c7395fc824aa87d86739c1c331f9698f71ad1b79083a87f52aade623ea02d",
+    "devices": 500,
+    "trial": 90
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r91.csv",
+    "sha256": "3b82fc270eec13b93bba13ee1a5076bd709e70ba8a23af02f84cec4d7e2f57f3",
+    "devices": 500,
+    "trial": 91
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r92.csv",
+    "sha256": "88de9c5195d56465d7e2c5684f315cbfe9515bf6cdb49b31c931a759fdd02011",
+    "devices": 500,
+    "trial": 92
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r93.csv",
+    "sha256": "3435ffd53df4599023b96d3c94aed5229230849b1eef2c3bac0f5df9aface498",
+    "devices": 500,
+    "trial": 93
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r94.csv",
+    "sha256": "6c0d752ce3118ce83dd6f0985c777c0093cc90b46db7730038847a7648455bc1",
+    "devices": 500,
+    "trial": 94
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r95.csv",
+    "sha256": "3f0fc3f82b5741243925e835d14dc11851aa638833ee2ed527274e36fac82f0e",
+    "devices": 500,
+    "trial": 95
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r96.csv",
+    "sha256": "2d7fbbb2e9af7991646a6473b7139ec2ac09018a7cf4866f85241552bd9635cd",
+    "devices": 500,
+    "trial": 96
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r97.csv",
+    "sha256": "6784ffe813b06e9574ae061ee20c1db0a6307717ce2b6be90247de67c5483177",
+    "devices": 500,
+    "trial": 97
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r98.csv",
+    "sha256": "81139c47fbc8a6c5d41e0f8712656a8ca9d5d9fed4977e37d9413959358f6a1c",
+    "devices": 500,
+    "trial": 98
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r99.csv",
+    "sha256": "612c64bafe563878cf11d503566566b49d10e13b4fa67b2700641ce3a2ec7928",
+    "devices": 500,
+    "trial": 99
+  },
+  {
+    "path": "results/phase12_mutual_auth/traces/n500_r100.csv",
+    "sha256": "84c0638ac5f2c3e87ea6d6d182575b7700024d00ae484cfeb139be11086bae6d",
+    "devices": 500,
+    "trial": 100
+  }
+]

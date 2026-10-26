@@ -1,0 +1,562 @@
+theory PQSess_Phase14_MultiRenewal
+begin
+
+/*
+ Phase 14D: Two Consecutive Authenticated Renewals
+
+ This model includes:
+ - Independent initial session secret
+ - Authenticated client renewal requests
+ - Authenticated server responses
+ - Client acknowledgements
+ - Two successive renewal counters
+ - Sequential server state updates
+ - Revocation before or during renewal
+
+ Assumptions:
+ - The initial authentication provides a fresh,
+   shared, uncompromised session secret.
+ - MAC and key derivation are symbolic operations.
+ - There is one client and server per session.
+ - The model is bounded to two renewals.
+
+ Key compromise is excluded from this model.
+ It is examined separately in Phase 14C.
+*/
+
+functions: mac/2, next/2
+
+
+/* ==================================================
+   INITIAL FULL AUTHENTICATION
+   ================================================== */
+
+rule Full_Authentication:
+
+    [
+        Fr(~sid),
+        Fr(~key)
+    ]
+
+    --[
+        FullAuth(~sid, ~key)
+    ]->
+
+    [
+        ClientReady0(~sid, ~key),
+        ServerReady0(~sid, ~key),
+        Out(~sid)
+    ]
+
+
+/* ==================================================
+   FIRST RENEWAL: CLIENT REQUEST
+   ================================================== */
+
+rule Client_Request_1:
+
+    [
+        ClientReady0(sid, key),
+        Fr(~nc)
+    ]
+
+    --[
+        ClientSent(sid, 'counter1', ~nc)
+    ]->
+
+    [
+        ClientWaiting1(sid, key, ~nc),
+
+        Out(
+            <
+                sid,
+                'counter1',
+                ~nc,
+                mac(
+                    key,
+                    <'client', sid, 'counter1', ~nc>
+                )
+            >
+        )
+    ]
+
+
+/* ==================================================
+   FIRST RENEWAL: SERVER ACCEPTANCE
+   ================================================== */
+
+rule Server_Accept_1:
+
+    [
+        ServerReady0(sid, key),
+
+        In(
+            <
+                sid,
+                'counter1',
+                nc,
+                mac(
+                    key,
+                    <'client', sid, 'counter1', nc>
+                )
+            >
+        ),
+
+        Fr(~ns)
+    ]
+
+    --[
+        ServerAccepted(sid, 'counter1', nc)
+    ]->
+
+    [
+        ServerWaiting1(sid, key, nc, ~ns),
+
+        Out(
+            <
+                sid,
+                'counter1',
+                nc,
+                ~ns,
+                mac(
+                    key,
+                    <'server', sid, 'counter1', nc, ~ns>
+                )
+            >
+        )
+    ]
+
+
+/* ==================================================
+   FIRST RENEWAL: CLIENT VERIFICATION
+   ================================================== */
+
+rule Client_Verify_1:
+
+    [
+        ClientWaiting1(sid, key, nc),
+
+        In(
+            <
+                sid,
+                'counter1',
+                nc,
+                ns,
+                mac(
+                    key,
+                    <'server', sid, 'counter1', nc, ns>
+                )
+            >
+        )
+    ]
+
+    --[
+        ClientAccepted(sid, 'counter1')
+    ]->
+
+    [
+        ClientReady1(
+            sid,
+            next(key, <nc, ns>)
+        ),
+
+        Out(
+            mac(
+                next(key, <nc, ns>),
+                <'ack', sid, 'counter1', nc, ns>
+            )
+        )
+    ]
+
+
+/* ==================================================
+   FIRST RENEWAL: SERVER COMMIT
+   ================================================== */
+
+rule Server_Commit_1:
+
+    [
+        ServerWaiting1(sid, key, nc, ns),
+
+        In(
+            mac(
+                next(key, <nc, ns>),
+                <'ack', sid, 'counter1', nc, ns>
+            )
+        )
+    ]
+
+    --[
+        ServerCommitted(sid, 'counter1')
+    ]->
+
+    [
+        ServerReady1(
+            sid,
+            next(key, <nc, ns>)
+        )
+    ]
+
+
+/* ==================================================
+   SECOND RENEWAL: CLIENT REQUEST
+   ================================================== */
+
+rule Client_Request_2:
+
+    [
+        ClientReady1(sid, key),
+        Fr(~nc)
+    ]
+
+    --[
+        ClientSent(sid, 'counter2', ~nc)
+    ]->
+
+    [
+        ClientWaiting2(sid, key, ~nc),
+
+        Out(
+            <
+                sid,
+                'counter2',
+                ~nc,
+                mac(
+                    key,
+                    <'client', sid, 'counter2', ~nc>
+                )
+            >
+        )
+    ]
+
+
+/* ==================================================
+   SECOND RENEWAL: SERVER ACCEPTANCE
+   ================================================== */
+
+rule Server_Accept_2:
+
+    [
+        ServerReady1(sid, key),
+
+        In(
+            <
+                sid,
+                'counter2',
+                nc,
+                mac(
+                    key,
+                    <'client', sid, 'counter2', nc>
+                )
+            >
+        ),
+
+        Fr(~ns)
+    ]
+
+    --[
+        ServerAccepted(sid, 'counter2', nc)
+    ]->
+
+    [
+        ServerWaiting2(sid, key, nc, ~ns),
+
+        Out(
+            <
+                sid,
+                'counter2',
+                nc,
+                ~ns,
+                mac(
+                    key,
+                    <'server', sid, 'counter2', nc, ~ns>
+                )
+            >
+        )
+    ]
+
+
+/* ==================================================
+   SECOND RENEWAL: CLIENT VERIFICATION
+   ================================================== */
+
+rule Client_Verify_2:
+
+    [
+        ClientWaiting2(sid, key, nc),
+
+        In(
+            <
+                sid,
+                'counter2',
+                nc,
+                ns,
+                mac(
+                    key,
+                    <'server', sid, 'counter2', nc, ns>
+                )
+            >
+        )
+    ]
+
+    --[
+        ClientAccepted(sid, 'counter2')
+    ]->
+
+    [
+        ClientCompleted(
+            sid,
+            next(key, <nc, ns>)
+        ),
+
+        Out(
+            mac(
+                next(key, <nc, ns>),
+                <'ack', sid, 'counter2', nc, ns>
+            )
+        )
+    ]
+
+
+/* ==================================================
+   SECOND RENEWAL: SERVER COMMIT
+   ================================================== */
+
+rule Server_Commit_2:
+
+    [
+        ServerWaiting2(sid, key, nc, ns),
+
+        In(
+            mac(
+                next(key, <nc, ns>),
+                <'ack', sid, 'counter2', nc, ns>
+            )
+        )
+    ]
+
+    --[
+        ServerCommitted(sid, 'counter2')
+    ]->
+
+    [
+        ServerCompleted(
+            sid,
+            next(key, <nc, ns>)
+        )
+    ]
+
+
+/* ==================================================
+   REVOCATION RULES
+   ================================================== */
+
+rule Revoke_Before_First_Renewal:
+
+    [
+        ServerReady0(sid, key)
+    ]
+
+    --[
+        Revoked(sid)
+    ]->
+
+    [
+        RevokedState(sid)
+    ]
+
+
+rule Revoke_During_First_Renewal:
+
+    [
+        ServerWaiting1(sid, key, nc, ns)
+    ]
+
+    --[
+        Revoked(sid)
+    ]->
+
+    [
+        RevokedState(sid)
+    ]
+
+
+rule Revoke_Before_Second_Renewal:
+
+    [
+        ServerReady1(sid, key)
+    ]
+
+    --[
+        Revoked(sid)
+    ]->
+
+    [
+        RevokedState(sid)
+    ]
+
+
+rule Revoke_During_Second_Renewal:
+
+    [
+        ServerWaiting2(sid, key, nc, ns)
+    ]
+
+    --[
+        Revoked(sid)
+    ]->
+
+    [
+        RevokedState(sid)
+    ]
+
+
+/* ==================================================
+   LEMMA 1: FULL AUTHENTICATION IS POSSIBLE
+   ================================================== */
+
+lemma full_authentication_possible:
+    exists-trace
+    "
+        Ex sid key #i.
+            FullAuth(sid, key) @ #i
+    "
+
+
+/* ==================================================
+   LEMMA 2: TWO RENEWALS CAN COMPLETE
+   ================================================== */
+
+lemma two_renewals_complete:
+    exists-trace
+    "
+        Ex sid #i #j.
+
+            ServerCommitted(sid, 'counter1') @ #i
+
+            &
+
+            ServerCommitted(sid, 'counter2') @ #j
+
+            &
+
+            #i < #j
+    "
+
+
+/* ==================================================
+   LEMMA 3: CLIENT AUTHENTICATION AGREEMENT
+
+   This property assumes the initial session key
+   remains uncompromised.
+   ================================================== */
+
+lemma client_authentication_agreement:
+    all-traces
+    "
+        All sid counter nc #i.
+
+            ServerAccepted(sid, counter, nc) @ #i
+
+            ==>
+
+            (
+                Ex #j.
+
+                    ClientSent(sid, counter, nc) @ #j
+
+                    &
+
+                    #j < #i
+            )
+    "
+
+
+/* ==================================================
+   LEMMA 4: EACH COUNTER IS ACCEPTED ONCE
+   ================================================== */
+
+lemma no_duplicate_counter_acceptance:
+    all-traces
+    "
+        All sid counter nc1 nc2 #i #j.
+
+            ServerAccepted(sid, counter, nc1) @ #i
+
+            &
+
+            ServerAccepted(sid, counter, nc2) @ #j
+
+            ==>
+
+            #i = #j
+    "
+
+
+/* ==================================================
+   LEMMA 5: COUNTER 2 REQUIRES COUNTER 1 COMMIT
+   ================================================== */
+
+lemma second_renewal_requires_first_commit:
+    all-traces
+    "
+        All sid nc #i.
+
+            ServerAccepted(sid, 'counter2', nc) @ #i
+
+            ==>
+
+            (
+                Ex #j.
+
+                    ServerCommitted(sid, 'counter1') @ #j
+
+                    &
+
+                    #j < #i
+            )
+    "
+
+
+/* ==================================================
+   LEMMA 6: REVOCATION PREVENTS LATER ACCEPTANCE
+   ================================================== */
+
+lemma revocation_blocks_acceptance:
+    all-traces
+    "
+        All sid counter nc #i #j.
+
+            Revoked(sid) @ #i
+
+            &
+
+            ServerAccepted(sid, counter, nc) @ #j
+
+            ==>
+
+            #j < #i
+    "
+
+
+/* ==================================================
+   LEMMA 7: REVOCATION PREVENTS LATER COMMIT
+   ================================================== */
+
+lemma revocation_blocks_commit:
+    all-traces
+    "
+        All sid counter #i #j.
+
+            Revoked(sid) @ #i
+
+            &
+
+            ServerCommitted(sid, counter) @ #j
+
+            ==>
+
+            #j < #i
+    "
+
+end

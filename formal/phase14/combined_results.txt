@@ -1,0 +1,547 @@
+maude tool: 'maude'
+ checking version: 3.1. OK.
+ checking installation: OK.
+[Theory PQSess_Phase14_Combined] Theory loaded
+[Theory PQSess_Phase14_Combined] Theory translated
+[Theory PQSess_Phase14_Combined] Derivation checks started
+[Theory PQSess_Phase14_Combined] Derivation checks ended
+[Theory PQSess_Phase14_Combined] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Saturating Sources] Done
+theory PQSess_Phase14_Combined
+
+begin
+
+// Function signature and definition of the equational theory E
+
+functions: fst/1, mac/2, next/2, pair/2, snd/1
+equations: fst(<x.1, x.2>) = x.1, snd(<x.1, x.2>) = x.2
+
+rule (modulo E) Full_Authentication:
+   [ Fr( ~sid ), Fr( ~key ) ]
+  --[ FullAuth( ~sid, ~key ) ]->
+   [ ClientReady0( ~sid, ~key ), GatewayReady0( ~sid, ~key ), Out( ~sid ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Client_Renewal_1:
+   [ ClientReady0( sid, key ), Fr( ~nc ) ]
+  --[ ClientSent1( sid, key, ~nc ) ]->
+   [
+   ClientWaiting1( sid, key, ~nc ),
+   Out( <sid, ~nc, mac(key, <'request1', sid, ~nc>)> )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Gateway_Verify_1:
+   [
+   GatewayReady0( sid, key ),
+   In( <sid, nc, mac(key, <'request1', sid, nc>)> ), Fr( ~ns )
+   ]
+  --[ GatewayAccepted1( sid, key, nc ) ]->
+   [
+   GatewayWaiting1( sid, key, nc, ~ns ),
+   Out( <sid, nc, ~ns, mac(key, <'response1', sid, nc, ~ns>)> )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Client_Confirm_1:
+   [
+   ClientWaiting1( sid, key, nc ),
+   In( <sid, nc, ns, mac(key, <'response1', sid, nc, ns>)> )
+   ]
+  --[ ClientCommitted1( sid, next(key, <nc, ns>) ) ]->
+   [
+   ClientReady1( sid, next(key, <nc, ns>) ),
+   Out( mac(next(key, <nc, ns>), <'ack1', sid, nc, ns>) )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Gateway_Commit_1:
+   [
+   GatewayWaiting1( sid, key, nc, ns ),
+   In( mac(next(key, <nc, ns>), <'ack1', sid, nc, ns>) )
+   ]
+  --[ GatewayCommitted1( sid, next(key, <nc, ns>) ) ]->
+   [ GatewayReady1( sid, next(key, <nc, ns>) ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Client_Renewal_2:
+   [ ClientReady1( sid, key ), Fr( ~nc ) ]
+  --[ ClientSent2( sid, key, ~nc ) ]->
+   [
+   ClientWaiting2( sid, key, ~nc ),
+   Out( <sid, ~nc, mac(key, <'request2', sid, ~nc>)> )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Gateway_Verify_2:
+   [
+   GatewayReady1( sid, key ),
+   In( <sid, nc, mac(key, <'request2', sid, nc>)> ), Fr( ~ns )
+   ]
+  --[ GatewayAccepted2( sid, key, nc ) ]->
+   [
+   GatewayWaiting2( sid, key, nc, ~ns ),
+   Out( <sid, nc, ~ns, mac(key, <'response2', sid, nc, ~ns>)> )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Client_Confirm_2:
+   [
+   ClientWaiting2( sid, key, nc ),
+   In( <sid, nc, ns, mac(key, <'response2', sid, nc, ns>)> )
+   ]
+  --[ ClientCommitted2( sid, next(key, <nc, ns>) ) ]->
+   [
+   ClientReady2( sid, next(key, <nc, ns>) ),
+   Out( mac(next(key, <nc, ns>), <'ack2', sid, nc, ns>) )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Gateway_Commit_2:
+   [
+   GatewayWaiting2( sid, key, nc, ns ),
+   In( mac(next(key, <nc, ns>), <'ack2', sid, nc, ns>) )
+   ]
+  --[ GatewayCommitted2( sid, next(key, <nc, ns>) ) ]->
+   [ GatewayReady2( sid, next(key, <nc, ns>) ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Compromise_Initial_Key:
+   [ GatewayReady0( sid, key ) ]
+  --[ Compromise( sid, key ) ]->
+   [ CompromisedSession( sid, key ), Out( key ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Compromise_Renewed_Key:
+   [ GatewayReady2( sid, key ) ]
+  --[ Compromise( sid, key ) ]->
+   [ CompromisedSession( sid, key ), Out( key ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Revoke_Initial:
+   [ GatewayReady0( sid, key ) ]
+  --[ Revoked( sid ) ]->
+   [ RevokedSession( sid ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Revoke_Pending:
+   [ GatewayWaiting1( sid, key, nc, ns ) ]
+  --[ Revoked( sid ) ]->
+   [ RevokedSession( sid ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Revoke_After_First:
+   [ GatewayReady1( sid, key ) ]
+  --[ Revoked( sid ) ]->
+   [ RevokedSession( sid ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Revoke_Second_Pending:
+   [ GatewayWaiting2( sid, key, nc, ns ) ]
+  --[ Revoked( sid ) ]->
+   [ RevokedSession( sid ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Revoke_After_Second:
+   [ GatewayReady2( sid, key ) ]
+  --[ Revoked( sid ) ]->
+   [ RevokedSession( sid ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Fresh_Recovery:
+   [ CompromisedSession( old_sid, old_key ), Fr( ~new_sid ), Fr( ~new_key )
+   ]
+  --[ Recovered( old_sid, ~new_sid, ~new_key ) ]->
+   [ RecoveredSession( ~new_sid, ~new_key ), Out( ~new_sid ) ]
+
+  /* has exactly the trivial AC variant */
+
+lemma two_renewals_possible:
+  exists-trace
+  "∃ sid key1 key2 #i #j.
+    ((GatewayCommitted1( sid, key1 ) @ #i) ∧
+     (GatewayCommitted2( sid, key2 ) @ #j)) ∧
+    (#i < #j)"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ sid key1 key2 #i #j.
+  (GatewayCommitted1( sid, key1 ) @ #i) ∧
+  (GatewayCommitted2( sid, key2 ) @ #j)
+ ∧
+  #i < #j"
+*/
+simplify
+solve( GatewayWaiting1( sid, key, nc, ns ) ▶₀ #i )
+  case Gateway_Verify_1
+  solve( GatewayWaiting2( ~sid, key.1, nc.1, ns.1 ) ▶₀ #j )
+    case Gateway_Verify_2
+    solve( !KU( mac(next(~key, <nc, ~ns>), <'ack1', ~sid, nc, ~ns>) ) @ #vk )
+      case Client_Confirm_1
+      solve( !KU( mac(next(next(~key, <~nc, ~ns>), <nc.1, ~ns.1>),
+                      <'ack2', ~sid, nc.1, ~ns.1>)
+             ) @ #vk.1 )
+        case Client_Confirm_2
+        solve( !KU( ~sid ) @ #vk.3 )
+          case Client_Renewal_1
+          solve( !KU( ~nc ) @ #vk.8 )
+            case Client_Renewal_1
+            solve( !KU( ~ns ) @ #vk.16 )
+              case Gateway_Verify_1
+              solve( !KU( ~nc.1 ) @ #vk.13 )
+                case Client_Renewal_2
+                solve( !KU( ~ns.1 ) @ #vk.19 )
+                  case Gateway_Verify_2
+                  solve( !KU( mac(~key, <'request1', ~sid, ~nc>) ) @ #vk.16 )
+                    case Client_Renewal_1
+                    solve( !KU( mac(next(~key, <~nc, ~ns>), <'request2', ~sid, ~nc.1>)
+                           ) @ #vk.18 )
+                      case Client_Renewal_2
+                      solve( !KU( mac(~key, <'response1', ~sid, ~nc, ~ns>) ) @ #vk.19 )
+                        case Gateway_Verify_1
+                        solve( !KU( mac(next(~key, <~nc, ~ns>),
+                                        <'response2', ~sid, ~nc.1, ~ns.1>)
+                               ) @ #vk.20 )
+                          case Gateway_Verify_2
+                          SOLVED // trace found
+                        qed
+                      qed
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma first_renewal_authentication:
+  all-traces
+  "∀ sid key nc #i.
+    (GatewayAccepted1( sid, key, nc ) @ #i) ⇒
+    (∃ #j. (ClientSent1( sid, key, nc ) @ #j) ∧ (#j < #i))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sid key nc #i.
+  (GatewayAccepted1( sid, key, nc ) @ #i)
+ ∧
+  ∀ #j. (ClientSent1( sid, key, nc ) @ #j) ⇒ ¬(#j < #i)"
+*/
+simplify
+solve( GatewayReady0( sid, key ) ▶₀ #i )
+  case Full_Authentication
+  solve( !KU( mac(~key, <'request1', ~sid, nc>) ) @ #vk.4 )
+    case Client_Renewal_1
+    by contradiction /* from formulas */
+  next
+    case c_mac
+    by solve( !KU( ~key ) @ #vk.6 )
+  qed
+qed
+
+lemma second_renewal_authentication:
+  all-traces
+  "∀ sid key nc #i.
+    (GatewayAccepted2( sid, key, nc ) @ #i) ⇒
+    (∃ #j. (ClientSent2( sid, key, nc ) @ #j) ∧ (#j < #i))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sid key nc #i.
+  (GatewayAccepted2( sid, key, nc ) @ #i)
+ ∧
+  ∀ #j. (ClientSent2( sid, key, nc ) @ #j) ⇒ ¬(#j < #i)"
+*/
+simplify
+solve( GatewayReady1( sid, key ) ▶₀ #i )
+  case Gateway_Commit_1
+  solve( !KU( mac(next(~key, <nc, ~ns>), <'request2', ~sid, nc.1>)
+         ) @ #vk.5 )
+    case Client_Renewal_2
+    by contradiction /* from formulas */
+  next
+    case c_mac
+    solve( !KU( mac(next(~key, <nc, ~ns>), <'ack1', ~sid, nc, ~ns>)
+           ) @ #vk.7 )
+      case Client_Confirm_1
+      solve( !KU( next(~key, <~nc, ~ns>) ) @ #vk.14 )
+        case c_next
+        by solve( !KU( ~key ) @ #vk.20 )
+      qed
+    next
+      case c_mac
+      solve( !KU( mac(~key, <'request1', ~sid, nc>) ) @ #vk.13 )
+        case Client_Renewal_1
+        solve( !KU( next(~key, <~nc, ~ns>) ) @ #vk.15 )
+          case c_next
+          by solve( !KU( ~key ) @ #vk.19 )
+        qed
+      next
+        case c_mac
+        by solve( !KU( ~key ) @ #vk.20 )
+      qed
+    qed
+  qed
+qed
+
+lemma first_renewal_replay_protection:
+  all-traces
+  "∀ sid key1 key2 nc1 nc2 #i #j.
+    ((GatewayAccepted1( sid, key1, nc1 ) @ #i) ∧
+     (GatewayAccepted1( sid, key2, nc2 ) @ #j)) ⇒
+    (#i = #j)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sid key1 key2 nc1 nc2 #i #j.
+  (GatewayAccepted1( sid, key1, nc1 ) @ #i) ∧
+  (GatewayAccepted1( sid, key2, nc2 ) @ #j)
+ ∧
+  ¬(#i = #j)"
+*/
+simplify
+solve( (#i < #j)  ∥ (#j < #i) )
+  case case_1
+  solve( GatewayReady0( sid, key1 ) ▶₀ #i )
+    case Full_Authentication
+    solve( GatewayReady0( ~sid, key2 ) ▶₀ #j )
+      case Full_Authentication
+      by contradiction /* cyclic */
+    qed
+  qed
+next
+  case case_2
+  solve( GatewayReady0( sid, key1 ) ▶₀ #i )
+    case Full_Authentication
+    solve( GatewayReady0( ~sid, key2 ) ▶₀ #j )
+      case Full_Authentication
+      by contradiction /* cyclic */
+    qed
+  qed
+qed
+
+lemma second_renewal_replay_protection:
+  all-traces
+  "∀ sid key1 key2 nc1 nc2 #i #j.
+    ((GatewayAccepted2( sid, key1, nc1 ) @ #i) ∧
+     (GatewayAccepted2( sid, key2, nc2 ) @ #j)) ⇒
+    (#i = #j)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sid key1 key2 nc1 nc2 #i #j.
+  (GatewayAccepted2( sid, key1, nc1 ) @ #i) ∧
+  (GatewayAccepted2( sid, key2, nc2 ) @ #j)
+ ∧
+  ¬(#i = #j)"
+*/
+simplify
+solve( (#i < #j)  ∥ (#j < #i) )
+  case case_1
+  solve( GatewayReady1( sid, key1 ) ▶₀ #i )
+    case Gateway_Commit_1
+    solve( GatewayReady1( ~sid, key2 ) ▶₀ #j )
+      case Gateway_Commit_1
+      by contradiction /* cyclic */
+    qed
+  qed
+next
+  case case_2
+  solve( GatewayReady1( sid, key1 ) ▶₀ #i )
+    case Gateway_Commit_1
+    solve( GatewayReady1( ~sid, key2 ) ▶₀ #j )
+      case Gateway_Commit_1
+      by contradiction /* cyclic */
+    qed
+  qed
+qed
+
+lemma revocation_blocks_commit:
+  all-traces
+  "∀ sid key #i #j.
+    ((Revoked( sid ) @ #i) ∧ (GatewayCommitted2( sid, key ) @ #j)) ⇒
+    (#j < #i)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sid key #i #j.
+  (Revoked( sid ) @ #i) ∧ (GatewayCommitted2( sid, key ) @ #j)
+ ∧
+  ¬(#j < #i)"
+*/
+simplify
+solve( (#j = #i)  ∥ (#i < #j) )
+  case case_1
+  solve( GatewayWaiting2( sid, key, nc, ns ) ▶₀ #i )
+    case Gateway_Verify_2
+    by solve( Revoked( ~sid ) @ #i )
+  qed
+next
+  case case_2
+  solve( GatewayWaiting2( sid, key, nc, ns ) ▶₀ #j )
+    case Gateway_Verify_2
+    solve( Revoked( ~sid ) @ #i )
+      case Revoke_After_First
+      by solve( GatewayReady1( ~sid, key ) ▶₀ #i )
+    next
+      case Revoke_After_Second
+      solve( GatewayReady2( ~sid, key ) ▶₀ #i )
+        case Gateway_Commit_2
+        by contradiction /* cyclic */
+      qed
+    next
+      case Revoke_Initial
+      by solve( GatewayReady0( ~sid, key ) ▶₀ #i )
+    next
+      case Revoke_Pending
+      by solve( GatewayWaiting1( ~sid, key, nc, ns ) ▶₀ #i )
+    next
+      case Revoke_Second_Pending
+      by solve( GatewayWaiting2( ~sid, key, nc, ns ) ▶₀ #i )
+    qed
+  qed
+qed
+
+lemma revocation_blocks_first_commit:
+  all-traces
+  "∀ sid key #i #j.
+    ((Revoked( sid ) @ #i) ∧ (GatewayCommitted1( sid, key ) @ #j)) ⇒
+    (#j < #i)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ sid key #i #j.
+  (Revoked( sid ) @ #i) ∧ (GatewayCommitted1( sid, key ) @ #j)
+ ∧
+  ¬(#j < #i)"
+*/
+simplify
+solve( (#j = #i)  ∥ (#i < #j) )
+  case case_1
+  solve( GatewayWaiting1( sid, key, nc, ns ) ▶₀ #i )
+    case Gateway_Verify_1
+    by solve( Revoked( ~sid ) @ #i )
+  qed
+next
+  case case_2
+  solve( GatewayWaiting1( sid, key, nc, ns ) ▶₀ #j )
+    case Gateway_Verify_1
+    solve( Revoked( ~sid ) @ #i )
+      case Revoke_After_First
+      solve( GatewayReady1( ~sid, key ) ▶₀ #i )
+        case Gateway_Commit_1
+        by contradiction /* cyclic */
+      qed
+    next
+      case Revoke_After_Second
+      solve( GatewayReady2( ~sid, key ) ▶₀ #i )
+        case Gateway_Commit_2
+        by contradiction /* cyclic */
+      qed
+    next
+      case Revoke_Initial
+      by solve( GatewayReady0( ~sid, key ) ▶₀ #i )
+    next
+      case Revoke_Pending
+      by solve( GatewayWaiting1( ~sid, key, nc, ns ) ▶₀ #i )
+    next
+      case Revoke_Second_Pending
+      solve( GatewayWaiting2( ~sid, key, nc, ns ) ▶₀ #i )
+        case Gateway_Verify_2
+        by contradiction /* cyclic */
+      qed
+    qed
+  qed
+qed
+
+lemma key_compromise_possible:
+  exists-trace "∃ sid key #i. Compromise( sid, key ) @ #i"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ sid key #i. (Compromise( sid, key ) @ #i)"
+*/
+simplify
+solve( Compromise( sid, key ) @ #i )
+  case Compromise_Initial_Key
+  solve( GatewayReady0( sid, key ) ▶₀ #i )
+    case Full_Authentication
+    SOLVED // trace found
+  qed
+qed
+
+lemma fresh_recovery_possible:
+  exists-trace
+  "∃ old_sid new_sid key #i. Recovered( old_sid, new_sid, key ) @ #i"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ old_sid new_sid key #i. (Recovered( old_sid, new_sid, key ) @ #i)"
+*/
+simplify
+solve( CompromisedSession( old_sid, old_key ) ▶₀ #i )
+  case Compromise_Initial_Key
+  SOLVED // trace found
+qed
+
+lemma recovery_key_secrecy:
+  all-traces
+  "∀ old_sid new_sid key #i #j.
+    ((Recovered( old_sid, new_sid, key ) @ #i) ∧ (K( key ) @ #j)) ⇒ (⊥)"
+/*
+guarded formula characterizing all counter-examples:
+"∃ old_sid new_sid key #i #j.
+  (Recovered( old_sid, new_sid, key ) @ #i) ∧ (K( key ) @ #j)"
+*/
+simplify
+solve( CompromisedSession( old_sid, old_key ) ▶₀ #i )
+  case Compromise_Initial_Key
+  by solve( !KU( ~new_key ) @ #vk )
+next
+  case Compromise_Renewed_Key
+  by solve( !KU( ~new_key ) @ #vk )
+qed
+
+/* All wellformedness checks were successful. */
+
+/*
+Generated from:
+Tamarin version 1.12.0
+Maude version 3.1
+Git revision: 82780bbaf3328a45f624ddb41e51bf75425f851c (with uncommited changes), branch: master
+Compiled at: 2026-03-07 14:22:39.174278293 UTC
+*/
+
+end
+
+==============================================================================
+summary of summaries:
+
+analyzed: formal/phase14/pqsess_combined.spthy
+
+  processing time: 1.46s
+  
+  two_renewals_possible (exists-trace): verified (15 steps)
+  first_renewal_authentication (all-traces): verified (5 steps)
+  second_renewal_authentication (all-traces): verified (11 steps)
+  first_renewal_replay_protection (all-traces): verified (8 steps)
+  second_renewal_replay_protection (all-traces): verified (8 steps)
+  revocation_blocks_commit (all-traces): verified (12 steps)
+  revocation_blocks_first_commit (all-traces): verified (14 steps)
+  key_compromise_possible (exists-trace): verified (4 steps)
+  fresh_recovery_possible (exists-trace): verified (3 steps)
+  recovery_key_secrecy (all-traces): verified (4 steps)
+
+==============================================================================

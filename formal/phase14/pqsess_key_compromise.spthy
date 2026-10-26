@@ -1,0 +1,870 @@
+theory PQSess_Phase14_Key_Compromise
+
+begin
+
+/*
+ Phase 14: Long-Term Signing-Key Compromise
+
+ This model represents four handshake messages:
+
+ M1: ClientHello
+ M2: GatewayHello
+ M3: ClientFinish
+ M4: GatewayFinish
+
+ The model examines:
+
+ 1. Successful authenticated handshake
+ 2. Client signing-key compromise
+ 3. Gateway signing-key compromise
+ 4. Client impersonation
+ 5. Gateway impersonation
+ 6. Session-key exposure
+
+ Cryptographic abstractions:
+
+ ML-KEM: public-key encryption
+ ML-DSA: digital signatures
+ HKDF: symbolic key derivation
+ AES-GCM: symmetric authenticated encryption
+
+ Correct client and gateway public-key pinning
+ is assumed during identity registration.
+
+ Research model only.
+*/
+
+builtins: signing, asymmetric-encryption, symmetric-encryption
+
+functions: kdf/2
+
+
+/* ==================================================
+   SIGNATURE AND CONFIRMATION VERIFICATION
+   ================================================== */
+
+restriction Equality:
+    "All x y #i.
+        Eq(x,y) @ #i ==> x = y"
+
+
+/* ==================================================
+   REGISTER AUTHENTICATED IDENTITIES
+   ================================================== */
+
+rule Register_Identities:
+
+    [
+        Fr(~client_sk),
+        Fr(~gateway_sk)
+    ]
+
+    --[
+        IdentitiesRegistered(
+            pk(~client_sk),
+            pk(~gateway_sk)
+        )
+    ]->
+
+    [
+        ClientInitial(
+            ~client_sk,
+            pk(~gateway_sk)
+        ),
+
+        GatewayInitial(
+            ~gateway_sk,
+            pk(~client_sk)
+        ),
+
+        !ClientSigningSecret(
+            ~client_sk
+        ),
+
+        !GatewaySigningSecret(
+            ~gateway_sk
+        ),
+
+        Out(
+            <pk(~client_sk), pk(~gateway_sk)>
+        )
+    ]
+
+
+/* ==================================================
+   CLIENT SIGNING-KEY COMPROMISE
+   ================================================== */
+
+rule Compromise_Client_Signing_Key:
+
+    [
+        !ClientSigningSecret(client_sk)
+    ]
+
+    --[
+        ClientKeyCompromised(
+            pk(client_sk)
+        )
+    ]->
+
+    [
+        Out(client_sk)
+    ]
+
+
+/* ==================================================
+   GATEWAY SIGNING-KEY COMPROMISE
+   ================================================== */
+
+rule Compromise_Gateway_Signing_Key:
+
+    [
+        !GatewaySigningSecret(gateway_sk)
+    ]
+
+    --[
+        GatewayKeyCompromised(
+            pk(gateway_sk)
+        )
+    ]->
+
+    [
+        Out(gateway_sk)
+    ]
+
+
+/* ==================================================
+   MESSAGE 1: CLIENT HELLO
+   ================================================== */
+
+rule Client_Hello:
+
+    [
+        ClientInitial(
+            client_sk,
+            gateway_pk
+        ),
+
+        Fr(~nc)
+    ]
+
+    --[
+        ClientHello(
+            pk(client_sk),
+            gateway_pk,
+            ~nc
+        )
+    ]->
+
+    [
+        ClientWaitHello(
+            client_sk,
+            gateway_pk,
+            ~nc
+        ),
+
+        Out(
+            <
+                'client_hello',
+                'client',
+                'gateway',
+                ~nc
+            >
+        )
+    ]
+
+
+/* ==================================================
+   MESSAGE 2: GATEWAY HELLO
+   ================================================== */
+
+rule Gateway_Hello:
+
+    [
+        GatewayInitial(
+            gateway_sk,
+            client_pk
+        ),
+
+        In(
+            <
+                'client_hello',
+                'client',
+                'gateway',
+                nc
+            >
+        ),
+
+        Fr(~ns),
+
+        Fr(~kem_sk)
+    ]
+
+    --[
+        GatewayHello(
+            client_pk,
+            pk(gateway_sk),
+            nc,
+            ~ns,
+            pk(~kem_sk)
+        )
+    ]->
+
+    [
+        GatewayWaitFinish(
+            gateway_sk,
+            client_pk,
+            nc,
+            ~ns,
+            ~kem_sk
+        ),
+
+        Out(
+            <
+                'gateway_hello',
+                nc,
+                ~ns,
+                pk(~kem_sk)
+            >
+        )
+    ]
+
+
+/* ==================================================
+   MESSAGE 3: CLIENT FINISH
+   ================================================== */
+
+rule Client_Finish:
+
+    let
+
+        client_pk = pk(client_sk)
+
+        ct = aenc(~ss, kem_pk)
+
+        transcript =
+            <
+                'PQSess-Phase14E',
+                'client',
+                'gateway',
+                nc,
+                ns,
+                kem_pk,
+                ct
+            >
+
+        session_key = kdf(~ss, transcript)
+
+    in
+
+    [
+        ClientWaitHello(
+            client_sk,
+            gateway_pk,
+            nc
+        ),
+
+        In(
+            <
+                'gateway_hello',
+                nc,
+                ns,
+                kem_pk
+            >
+        ),
+
+        Fr(~ss)
+    ]
+
+    --[
+        ClientSentFinish(
+            client_pk,
+            gateway_pk,
+            transcript,
+            session_key
+        )
+    ]->
+
+    [
+        ClientWaitConfirmation(
+            client_pk,
+            gateway_pk,
+            transcript,
+            session_key
+        ),
+
+        Out(
+            <
+                'client_finish',
+                ct,
+                sign(
+                    <'client', transcript>,
+                    client_sk
+                )
+            >
+        )
+    ]
+
+
+/* ==================================================
+   GATEWAY VERIFIES CLIENT FINISH
+   ================================================== */
+
+rule Gateway_Verify_Client:
+
+    let
+
+        gateway_pk = pk(gateway_sk)
+
+        transcript =
+            <
+                'PQSess-Phase14E',
+                'client',
+                'gateway',
+                nc,
+                ns,
+                pk(kem_sk),
+                ct
+            >
+
+        shared_secret = adec(ct, kem_sk)
+
+        session_key = kdf(
+            shared_secret,
+            transcript
+        )
+
+    in
+
+    [
+        GatewayWaitFinish(
+            gateway_sk,
+            client_pk,
+            nc,
+            ns,
+            kem_sk
+        ),
+
+        In(
+            <
+                'client_finish',
+                ct,
+                client_signature
+            >
+        )
+    ]
+
+    --[
+        Eq(
+            verify(
+                client_signature,
+                <'client', transcript>,
+                client_pk
+            ),
+            true
+        ),
+
+        GatewayAccepted(
+            client_pk,
+            gateway_pk,
+            transcript,
+            session_key
+        )
+    ]->
+
+    [
+        GatewayCompleted(
+            client_pk,
+            gateway_pk,
+            transcript,
+            session_key
+        ),
+
+        Out(
+            <
+                'gateway_finish',
+
+                sign(
+                    <'gateway', transcript>,
+                    gateway_sk
+                ),
+
+                senc(
+                    <'confirmed', transcript>,
+                    session_key
+                )
+            >
+        )
+    ]
+
+
+/* ==================================================
+   MESSAGE 4: CLIENT VERIFIES GATEWAY
+   ================================================== */
+
+rule Client_Verify_Gateway:
+
+    [
+        ClientWaitConfirmation(
+            client_pk,
+            gateway_pk,
+            transcript,
+            session_key
+        ),
+
+        In(
+            <
+                'gateway_finish',
+                gateway_signature,
+                confirmation
+            >
+        )
+    ]
+
+    --[
+        Eq(
+            verify(
+                gateway_signature,
+                <'gateway', transcript>,
+                gateway_pk
+            ),
+            true
+        ),
+
+        Eq(
+            sdec(
+                confirmation,
+                session_key
+            ),
+            <'confirmed', transcript>
+        ),
+
+        ClientAuthenticated(
+            client_pk,
+            gateway_pk,
+            transcript,
+            session_key
+        )
+    ]->
+
+    [
+        ClientCompleted(
+            client_pk,
+            gateway_pk,
+            transcript,
+            session_key
+        )
+    ]
+
+
+/* ==================================================
+   PROPERTY 1: COMPLETE HANDSHAKE IS POSSIBLE
+   ================================================== */
+
+lemma complete_handshake_possible:
+
+    exists-trace
+
+    "
+        Ex client_pk gateway_pk transcript key #i #j.
+
+            GatewayAccepted(
+                client_pk,
+                gateway_pk,
+                transcript,
+                key
+            ) @ #i
+
+            &
+
+            ClientAuthenticated(
+                client_pk,
+                gateway_pk,
+                transcript,
+                key
+            ) @ #j
+
+            &
+
+            #i < #j
+    "
+
+
+/* ==================================================
+   PROPERTY 2: CLIENT KEY COMPROMISE IS POSSIBLE
+   ================================================== */
+
+lemma client_key_compromise_possible:
+
+    exists-trace
+
+    "
+        Ex client_pk #i.
+
+            ClientKeyCompromised(
+                client_pk
+            ) @ #i
+    "
+
+
+/* ==================================================
+   PROPERTY 3: GATEWAY KEY COMPROMISE IS POSSIBLE
+   ================================================== */
+
+lemma gateway_key_compromise_possible:
+
+    exists-trace
+
+    "
+        Ex gateway_pk #i.
+
+            GatewayKeyCompromised(
+                gateway_pk
+            ) @ #i
+    "
+
+
+/* ==================================================
+   PROPERTY 4: CLIENT AUTHENTICATION
+
+   A gateway acceptance must correspond to
+   an honest client message unless the relevant
+   client signing key was compromised earlier.
+   ================================================== */
+
+lemma gateway_authenticates_client:
+
+    all-traces
+
+    "
+        All client_pk gateway_pk transcript key #i.
+
+            GatewayAccepted(
+                client_pk,
+                gateway_pk,
+                transcript,
+                key
+            ) @ #i
+
+            ==>
+
+            (
+                (Ex #j.
+
+                    ClientSentFinish(
+                        client_pk,
+                        gateway_pk,
+                        transcript,
+                        key
+                    ) @ #j
+
+                    & #j < #i
+                )
+
+                |
+
+                (Ex #c.
+
+                    ClientKeyCompromised(
+                        client_pk
+                    ) @ #c
+
+                    & #c < #i
+                )
+            )
+    "
+
+
+/* ==================================================
+   PROPERTY 5: GATEWAY AUTHENTICATION
+
+   Client acceptance must correspond to
+   honest gateway acceptance unless the
+   relevant gateway signing key was compromised.
+   ================================================== */
+
+lemma client_authenticates_gateway:
+
+    all-traces
+
+    "
+        All client_pk gateway_pk transcript key #i.
+
+            ClientAuthenticated(
+                client_pk,
+                gateway_pk,
+                transcript,
+                key
+            ) @ #i
+
+            ==>
+
+            (
+                (Ex #j.
+
+                    GatewayAccepted(
+                        client_pk,
+                        gateway_pk,
+                        transcript,
+                        key
+                    ) @ #j
+
+                    & #j < #i
+                )
+
+                |
+
+                (Ex #c.
+
+                    GatewayKeyCompromised(
+                        gateway_pk
+                    ) @ #c
+
+                    & #c < #i
+                )
+            )
+    "
+
+
+/* ==================================================
+   PROPERTY 6: SESSION-KEY SECRECY
+
+   Determine whether an accepted session key
+   can become known to the attacker without
+   either relevant long-term signing key
+   having been compromised.
+   ================================================== */
+
+lemma session_key_secrecy:
+
+    all-traces
+
+    "
+        All client_pk gateway_pk transcript key #i #j.
+
+            (
+                ClientAuthenticated(
+                    client_pk,
+                    gateway_pk,
+                    transcript,
+                    key
+                ) @ #i
+
+                &
+
+                K(key) @ #j
+            )
+
+            ==>
+
+            (
+                (Ex #c.
+
+                    ClientKeyCompromised(
+                        client_pk
+                    ) @ #c
+                )
+
+                |
+
+                (Ex #g.
+
+                    GatewayKeyCompromised(
+                        gateway_pk
+                    ) @ #g
+                )
+            )
+    "
+
+
+/* ==================================================
+   PROPERTY 7: CLIENT IMPERSONATION AFTER COMPROMISE
+
+   The gateway accepts a message without a
+   matching honest client finish.
+
+   The client's signing key was compromised
+   before gateway acceptance.
+   ================================================== */
+
+lemma client_impersonation_possible:
+
+    exists-trace
+
+    "
+        Ex client_pk gateway_pk transcript key #c #i.
+
+            ClientKeyCompromised(
+                client_pk
+            ) @ #c
+
+            &
+
+            GatewayAccepted(
+                client_pk,
+                gateway_pk,
+                transcript,
+                key
+            ) @ #i
+
+            &
+
+            #c < #i
+
+            &
+
+            not (
+                Ex #j.
+
+                    ClientSentFinish(
+                        client_pk,
+                        gateway_pk,
+                        transcript,
+                        key
+                    ) @ #j
+            )
+    "
+
+
+/* ==================================================
+   PROPERTY 8: GATEWAY IMPERSONATION AFTER COMPROMISE
+
+   The client accepts without a matching
+   honest gateway acceptance.
+
+   The gateway signing key was compromised
+   before client authentication.
+   ================================================== */
+
+lemma gateway_impersonation_possible:
+
+    exists-trace
+
+    "
+        Ex client_pk gateway_pk transcript key #c #i.
+
+            GatewayKeyCompromised(
+                gateway_pk
+            ) @ #c
+
+            &
+
+            ClientAuthenticated(
+                client_pk,
+                gateway_pk,
+                transcript,
+                key
+            ) @ #i
+
+            &
+
+            #c < #i
+
+            &
+
+            not (
+                Ex #j.
+
+                    GatewayAccepted(
+                        client_pk,
+                        gateway_pk,
+                        transcript,
+                        key
+                    ) @ #j
+            )
+    "
+
+
+/* ==================================================
+   PROPERTY 9: SESSION-KEY EXPOSURE
+
+   The attacker compromises the gateway's
+   signing key and obtains a session key
+   accepted by the client.
+   ================================================== */
+
+lemma session_key_exposure_possible:
+
+    exists-trace
+
+    "
+        Ex client_pk gateway_pk transcript key #c #i #j.
+
+            GatewayKeyCompromised(
+                gateway_pk
+            ) @ #c
+
+            &
+
+            ClientAuthenticated(
+                client_pk,
+                gateway_pk,
+                transcript,
+                key
+            ) @ #i
+
+            &
+
+            K(key) @ #j
+
+            &
+
+            #c < #i
+
+            &
+
+            #i < #j
+    "
+
+
+/* ==================================================
+   PROPERTY 10: SESSION-KEY AGREEMENT
+
+   The accepted client key must match the
+   gateway's key unless the gateway signing
+   key was compromised before authentication.
+   ================================================== */
+
+lemma session_key_agreement:
+
+    all-traces
+
+    "
+        All client_pk gateway_pk transcript key #i.
+
+            ClientAuthenticated(
+                client_pk,
+                gateway_pk,
+                transcript,
+                key
+            ) @ #i
+
+            ==>
+
+            (
+                (Ex #j.
+
+                    GatewayAccepted(
+                        client_pk,
+                        gateway_pk,
+                        transcript,
+                        key
+                    ) @ #j
+
+                    & #j < #i
+                )
+
+                |
+
+                (Ex #c.
+
+                    GatewayKeyCompromised(
+                        gateway_pk
+                    ) @ #c
+
+                    & #c < #i
+                )
+            )
+    "
+
+end

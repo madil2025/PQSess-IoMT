@@ -1,0 +1,788 @@
+maude tool: 'maude'
+ checking version: 3.1. OK.
+ checking installation: OK.
+[Theory PQSess_Phase14_Key_Compromise] Theory loaded
+[Theory PQSess_Phase14_Key_Compromise] Theory translated
+[Theory PQSess_Phase14_Key_Compromise] Derivation checks started
+[Theory PQSess_Phase14_Key_Compromise] Derivation checks ended
+[Theory PQSess_Phase14_Key_Compromise] Theory closed
+[Saturating Sources] Step 1 (Max 5)
+[Open Chains] Too many chain constraints, stopping precomputation. Open Chains limits (can be changed with -c=): 10
+[Saturating Sources] Done
+theory PQSess_Phase14_Key_Compromise
+
+begin
+
+// Function signature and definition of the equational theory E
+
+functions: adec/2, aenc/2, fst/1, kdf/2, pair/2, pk/1, sdec/2, senc/2,
+           sign/2, snd/1, true/0, verify/3
+equations:
+    adec(aenc(x.1, pk(x.2)), x.2) = x.1,
+    fst(<x.1, x.2>) = x.1,
+    sdec(senc(x.1, x.2), x.2) = x.1,
+    snd(<x.1, x.2>) = x.2,
+    verify(sign(x.1, x.2), x.1, pk(x.2)) = true
+
+restriction Equality:
+  "∀ x y #i. (Eq( x, y ) @ #i) ⇒ (x = y)"
+  // safety formula
+
+  /*
+  expanded formula:
+  "∀ x y #i. (Eq( x, y ) @ #i) ⇒ (x = y)"
+  */
+
+rule (modulo E) Register_Identities:
+   [ Fr( ~client_sk ), Fr( ~gateway_sk ) ]
+  --[ IdentitiesRegistered( pk(~client_sk), pk(~gateway_sk) ) ]->
+   [
+   ClientInitial( ~client_sk, pk(~gateway_sk) ),
+   GatewayInitial( ~gateway_sk, pk(~client_sk) ),
+   !ClientSigningSecret( ~client_sk ), !GatewaySigningSecret( ~gateway_sk ),
+   Out( <pk(~client_sk), pk(~gateway_sk)> )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Compromise_Client_Signing_Key:
+   [ !ClientSigningSecret( client_sk ) ]
+  --[ ClientKeyCompromised( pk(client_sk) ) ]->
+   [ Out( client_sk ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Compromise_Gateway_Signing_Key:
+   [ !GatewaySigningSecret( gateway_sk ) ]
+  --[ GatewayKeyCompromised( pk(gateway_sk) ) ]->
+   [ Out( gateway_sk ) ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Client_Hello:
+   [ ClientInitial( client_sk, gateway_pk ), Fr( ~nc ) ]
+  --[ ClientHello( pk(client_sk), gateway_pk, ~nc ) ]->
+   [
+   ClientWaitHello( client_sk, gateway_pk, ~nc ),
+   Out( <'client_hello', 'client', 'gateway', ~nc> )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Gateway_Hello:
+   [
+   GatewayInitial( gateway_sk, client_pk ),
+   In( <'client_hello', 'client', 'gateway', nc> ), Fr( ~ns ), Fr( ~kem_sk )
+   ]
+  --[ GatewayHello( client_pk, pk(gateway_sk), nc, ~ns, pk(~kem_sk) ) ]->
+   [
+   GatewayWaitFinish( gateway_sk, client_pk, nc, ~ns, ~kem_sk ),
+   Out( <'gateway_hello', nc, ~ns, pk(~kem_sk)> )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Client_Finish:
+   [
+   ClientWaitHello( client_sk, gateway_pk, nc ),
+   In( <'gateway_hello', nc, ns, kem_pk> ), Fr( ~ss )
+   ]
+  --[
+  ClientSentFinish( pk(client_sk), gateway_pk,
+                    <'PQSess-Phase14E', 'client', 'gateway', nc, ns, kem_pk, 
+                     aenc(~ss, kem_pk)>,
+                    kdf(~ss,
+                        <'PQSess-Phase14E', 'client', 'gateway', nc, ns, kem_pk, 
+                         aenc(~ss, kem_pk)>)
+  )
+  ]->
+   [
+   ClientWaitConfirmation( pk(client_sk), gateway_pk,
+                           <'PQSess-Phase14E', 'client', 'gateway', nc, ns, kem_pk, 
+                            aenc(~ss, kem_pk)>,
+                           kdf(~ss,
+                               <'PQSess-Phase14E', 'client', 'gateway', nc, ns, kem_pk, 
+                                aenc(~ss, kem_pk)>)
+   ),
+   Out( <'client_finish', aenc(~ss, kem_pk), 
+         sign(<'client', 'PQSess-Phase14E', 'client', 'gateway', nc, ns, kem_pk, 
+               aenc(~ss, kem_pk)>,
+              client_sk)
+        >
+   )
+   ]
+
+  /* has exactly the trivial AC variant */
+
+rule (modulo E) Gateway_Verify_Client:
+   [
+   GatewayWaitFinish( gateway_sk, client_pk, nc, ns, kem_sk ),
+   In( <'client_finish', ct, client_signature> )
+   ]
+  --[
+  Eq( verify(client_signature,
+             <'client', 'PQSess-Phase14E', 'client', 'gateway', nc, ns, pk(kem_sk), ct
+             >,
+             client_pk),
+      true
+  ),
+  GatewayAccepted( client_pk, pk(gateway_sk),
+                   <'PQSess-Phase14E', 'client', 'gateway', nc, ns, pk(kem_sk), ct>,
+                   kdf(adec(ct, kem_sk),
+                       <'PQSess-Phase14E', 'client', 'gateway', nc, ns, pk(kem_sk), ct>)
+  )
+  ]->
+   [
+   GatewayCompleted( client_pk, pk(gateway_sk),
+                     <'PQSess-Phase14E', 'client', 'gateway', nc, ns, pk(kem_sk), ct>,
+                     kdf(adec(ct, kem_sk),
+                         <'PQSess-Phase14E', 'client', 'gateway', nc, ns, pk(kem_sk), ct>)
+   ),
+   Out( <'gateway_finish', 
+         sign(<'gateway', 'PQSess-Phase14E', 'client', 'gateway', nc, ns, 
+               pk(kem_sk), ct>,
+              gateway_sk), 
+         senc(<'confirmed', 'PQSess-Phase14E', 'client', 'gateway', nc, ns, 
+               pk(kem_sk), ct>,
+              kdf(adec(ct, kem_sk),
+                  <'PQSess-Phase14E', 'client', 'gateway', nc, ns, pk(kem_sk), ct>))
+        >
+   )
+   ]
+
+  /*
+  rule (modulo AC) Gateway_Verify_Client:
+     [
+     GatewayWaitFinish( gateway_sk, client_pk, nc, ns, kem_sk ),
+     In( <'client_finish', ct, client_signature> )
+     ]
+    --[
+    Eq( z.1, true ),
+    GatewayAccepted( client_pk, pk(gateway_sk),
+                     <'PQSess-Phase14E', 'client', 'gateway', nc, ns, pk(kem_sk), ct>,
+                     kdf(z, <'PQSess-Phase14E', 'client', 'gateway', nc, ns, pk(kem_sk), ct>)
+    )
+    ]->
+     [
+     GatewayCompleted( client_pk, pk(gateway_sk),
+                       <'PQSess-Phase14E', 'client', 'gateway', nc, ns, pk(kem_sk), ct>,
+                       kdf(z, <'PQSess-Phase14E', 'client', 'gateway', nc, ns, pk(kem_sk), ct>)
+     ),
+     Out( <'gateway_finish', 
+           sign(<'gateway', 'PQSess-Phase14E', 'client', 'gateway', nc, ns, 
+                 pk(kem_sk), ct>,
+                gateway_sk), 
+           senc(<'confirmed', 'PQSess-Phase14E', 'client', 'gateway', nc, ns, 
+                 pk(kem_sk), ct>,
+                kdf(z, <'PQSess-Phase14E', 'client', 'gateway', nc, ns, pk(kem_sk), ct>))
+          >
+     )
+     ]
+    variants (modulo AC)
+    1. client_pk
+             = client_pk.23
+       client_signature
+             = client_signature.24
+       ct    = ct.25
+       kem_sk
+             = kem_sk.27
+       nc    = nc.28
+       ns    = ns.29
+       z     = adec(ct.25, kem_sk.27)
+       z.1   = verify(client_signature.24,
+                      <'client', 'PQSess-Phase14E', 'client', 'gateway', nc.28, ns.29, 
+                       pk(kem_sk.27), ct.25>,
+                      client_pk.23)
+    
+    2. client_pk
+             = client_pk.28
+       client_signature
+             = client_signature.29
+       ct    = aenc(z.39, pk(kem_sk.32))
+       kem_sk
+             = kem_sk.32
+       nc    = nc.33
+       ns    = ns.34
+       z     = z.39
+       z.1   = verify(client_signature.29,
+                      <'client', 'PQSess-Phase14E', 'client', 'gateway', nc.33, ns.34, 
+                       pk(kem_sk.32), aenc(z.39, pk(kem_sk.32))>,
+                      client_pk.28)
+    
+    3. client_pk
+             = pk(x.138)
+       client_signature
+             = sign(<'client', 'PQSess-Phase14E', 'client', 'gateway', nc.73, ns.74, 
+                     pk(kem_sk.72), aenc(z.79, pk(kem_sk.72))>,
+                    x.138)
+       ct    = aenc(z.79, pk(kem_sk.72))
+       kem_sk
+             = kem_sk.72
+       nc    = nc.73
+       ns    = ns.74
+       z     = z.79
+       z.1   = true
+    
+    4. client_pk
+             = pk(x.160)
+       client_signature
+             = sign(<'client', 'PQSess-Phase14E', 'client', 'gateway', nc.85, ns.86, 
+                     pk(kem_sk.84), ct.82>,
+                    x.160)
+       ct    = ct.82
+       kem_sk
+             = kem_sk.84
+       nc    = nc.85
+       ns    = ns.86
+       z     = adec(ct.82, kem_sk.84)
+       z.1   = true
+  */
+
+rule (modulo E) Client_Verify_Gateway:
+   [
+   ClientWaitConfirmation( client_pk, gateway_pk, transcript, session_key ),
+   In( <'gateway_finish', gateway_signature, confirmation> )
+   ]
+  --[
+  Eq( verify(gateway_signature, <'gateway', transcript>, gateway_pk), true
+  ),
+  Eq( sdec(confirmation, session_key), <'confirmed', transcript> ),
+  ClientAuthenticated( client_pk, gateway_pk, transcript, session_key )
+  ]->
+   [ ClientCompleted( client_pk, gateway_pk, transcript, session_key ) ]
+
+  /*
+  rule (modulo AC) Client_Verify_Gateway:
+     [
+     ClientWaitConfirmation( client_pk, gateway_pk, transcript, session_key ),
+     In( <'gateway_finish', gateway_signature, confirmation> )
+     ]
+    --[
+    Eq( z, true ), Eq( z.1, <'confirmed', transcript> ),
+    ClientAuthenticated( client_pk, gateway_pk, transcript, session_key )
+    ]->
+     [ ClientCompleted( client_pk, gateway_pk, transcript, session_key ) ]
+    variants (modulo AC)
+    1. confirmation
+             = confirmation.15
+       gateway_pk
+             = gateway_pk.16
+       gateway_signature
+             = gateway_signature.17
+       session_key
+             = session_key.18
+       transcript
+             = transcript.19
+       z     = verify(gateway_signature.17, <'gateway', transcript.19>,
+                      gateway_pk.16)
+       z.1   = sdec(confirmation.15, session_key.18)
+    
+    2. confirmation
+             = confirmation.20
+       gateway_pk
+             = pk(x.37)
+       gateway_signature
+             = sign(<'gateway', transcript.24>, x.37)
+       session_key
+             = session_key.23
+       transcript
+             = transcript.24
+       z     = true
+       z.1   = sdec(confirmation.20, session_key.23)
+    
+    3. confirmation
+             = senc(z.23, session_key.19)
+       gateway_pk
+             = gateway_pk.17
+       gateway_signature
+             = gateway_signature.18
+       session_key
+             = session_key.19
+       transcript
+             = transcript.20
+       z     = verify(gateway_signature.18, <'gateway', transcript.20>,
+                      gateway_pk.17)
+       z.1   = z.23
+    
+    4. confirmation
+             = senc(z.23, session_key.19)
+       gateway_pk
+             = pk(x.32)
+       gateway_signature
+             = sign(<'gateway', transcript.20>, x.32)
+       session_key
+             = session_key.19
+       transcript
+             = transcript.20
+       z     = true
+       z.1   = z.23
+  */
+
+lemma complete_handshake_possible:
+  exists-trace
+  "∃ client_pk gateway_pk transcript key #i #j.
+    ((GatewayAccepted( client_pk, gateway_pk, transcript, key ) @ #i) ∧
+     (ClientAuthenticated( client_pk, gateway_pk, transcript, key ) @ #j)) ∧
+    (#i < #j)"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ client_pk gateway_pk transcript key #i #j.
+  (GatewayAccepted( client_pk, gateway_pk, transcript, key ) @ #i) ∧
+  (ClientAuthenticated( client_pk, gateway_pk, transcript, key ) @ #j)
+ ∧
+  #i < #j"
+*/
+simplify
+solve( GatewayWaitFinish( gateway_sk, pk(x), nc, ns, kem_sk ) ▶₀ #i )
+  case Gateway_Hello
+  solve( ClientWaitConfirmation( pk(~client_sk), pk(~gateway_sk),
+                                 <'PQSess-Phase14E', 'client', 'gateway', nc, ~ns, pk(~kem_sk), ct>,
+                                 kdf(z,
+                                     <'PQSess-Phase14E', 'client', 'gateway', nc, ~ns, pk(~kem_sk), ct>)
+         ) ▶₀ #j )
+    case Client_Finish
+    solve( !KU( ~nc ) @ #vk.16 )
+      case Client_Hello
+      solve( !KU( ~ns ) @ #vk.21 )
+        case Gateway_Hello
+        solve( !KU( sign(<'client', 'PQSess-Phase14E', 'client', 'gateway', ~nc, 
+                          ~ns, pk(~kem_sk), aenc(~ss, pk(~kem_sk))>,
+                         ~client_sk)
+               ) @ #vk.10 )
+          case Client_Finish
+          solve( !KU( sign(<'gateway', 'PQSess-Phase14E', 'client', 'gateway', 
+                            ~nc, ~ns, pk(~kem_sk), aenc(~ss, pk(~kem_sk))>,
+                           ~gateway_sk)
+                 ) @ #vk.16 )
+            case Gateway_Verify_Client
+            solve( !KU( senc(<'confirmed', 'PQSess-Phase14E', 'client', 'gateway', 
+                              ~nc, ~ns, pk(~kem_sk), aenc(~ss, pk(~kem_sk))>,
+                             kdf(~ss,
+                                 <'PQSess-Phase14E', 'client', 'gateway', ~nc, ~ns, pk(~kem_sk), 
+                                  aenc(~ss, pk(~kem_sk))>))
+                   ) @ #vk.17 )
+              case Gateway_Verify_Client
+              solve( !KU( pk(~kem_sk) ) @ #vk.22 )
+                case Gateway_Hello
+                solve( !KU( aenc(~ss, pk(~kem_sk)) ) @ #vk.17 )
+                  case Client_Finish
+                  SOLVED // trace found
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma client_key_compromise_possible:
+  exists-trace "∃ client_pk #i. ClientKeyCompromised( client_pk ) @ #i"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ client_pk #i. (ClientKeyCompromised( client_pk ) @ #i)"
+*/
+simplify
+solve( !ClientSigningSecret( client_sk ) ▶₀ #i )
+  case Register_Identities
+  SOLVED // trace found
+qed
+
+lemma gateway_key_compromise_possible:
+  exists-trace "∃ gateway_pk #i. GatewayKeyCompromised( gateway_pk ) @ #i"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ gateway_pk #i. (GatewayKeyCompromised( gateway_pk ) @ #i)"
+*/
+simplify
+solve( !GatewaySigningSecret( gateway_sk ) ▶₀ #i )
+  case Register_Identities
+  SOLVED // trace found
+qed
+
+lemma gateway_authenticates_client:
+  all-traces
+  "∀ client_pk gateway_pk transcript key #i.
+    (GatewayAccepted( client_pk, gateway_pk, transcript, key ) @ #i) ⇒
+    ((∃ #j.
+       (ClientSentFinish( client_pk, gateway_pk, transcript, key ) @ #j) ∧
+       (#j < #i)) ∨
+     (∃ #c. (ClientKeyCompromised( client_pk ) @ #c) ∧ (#c < #i)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ client_pk gateway_pk transcript key #i.
+  (GatewayAccepted( client_pk, gateway_pk, transcript, key ) @ #i)
+ ∧
+  (∀ #j.
+    (ClientSentFinish( client_pk, gateway_pk, transcript, key ) @ #j)
+   ⇒
+    ¬(#j < #i)) ∧
+  (∀ #c. (ClientKeyCompromised( client_pk ) @ #c) ⇒ ¬(#c < #i))"
+*/
+simplify
+solve( GatewayWaitFinish( gateway_sk, pk(x), nc, ns, kem_sk ) ▶₀ #i )
+  case Gateway_Hello
+  solve( splitEqs(0) )
+    case split_case_1
+    solve( !KU( sign(<'client', 'PQSess-Phase14E', 'client', 'gateway', nc, 
+                      ~ns, pk(~kem_sk), ct>,
+                     ~client_sk)
+           ) @ #vk.4 )
+      case Client_Finish
+      by contradiction /* non-normal terms */
+    next
+      case c_sign
+      solve( !KU( ~client_sk ) @ #vk.17 )
+        case Compromise_Client_Signing_Key
+        by contradiction /* from formulas */
+      qed
+    qed
+  next
+    case split_case_2
+    solve( !KU( sign(<'client', 'PQSess-Phase14E', 'client', 'gateway', nc, 
+                      ~ns, pk(~kem_sk), aenc(z, pk(~kem_sk))>,
+                     ~client_sk)
+           ) @ #vk.4 )
+      case Client_Finish
+      by contradiction /* from formulas */
+    next
+      case c_sign
+      solve( !KU( ~client_sk ) @ #vk.17 )
+        case Compromise_Client_Signing_Key
+        by contradiction /* from formulas */
+      qed
+    qed
+  qed
+qed
+
+lemma client_authenticates_gateway:
+  all-traces
+  "∀ client_pk gateway_pk transcript key #i.
+    (ClientAuthenticated( client_pk, gateway_pk, transcript, key ) @ #i) ⇒
+    ((∃ #j.
+       (GatewayAccepted( client_pk, gateway_pk, transcript, key ) @ #j) ∧
+       (#j < #i)) ∨
+     (∃ #c. (GatewayKeyCompromised( gateway_pk ) @ #c) ∧ (#c < #i)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ client_pk gateway_pk transcript key #i.
+  (ClientAuthenticated( client_pk, gateway_pk, transcript, key ) @ #i)
+ ∧
+  (∀ #j.
+    (GatewayAccepted( client_pk, gateway_pk, transcript, key ) @ #j)
+   ⇒
+    ¬(#j < #i)) ∧
+  (∀ #c. (GatewayKeyCompromised( gateway_pk ) @ #c) ⇒ ¬(#c < #i))"
+*/
+simplify
+solve( ClientWaitConfirmation( client_pk, pk(x), transcript, key
+       ) ▶₀ #i )
+  case Client_Finish
+  solve( !KU( sign(<'gateway', 'PQSess-Phase14E', 'client', 'gateway', 
+                    ~nc, ns, kem_pk, aenc(~ss, kem_pk)>,
+                   ~gateway_sk)
+         ) @ #vk.3 )
+    case Gateway_Verify_Client
+    by contradiction /* from formulas */
+  next
+    case c_sign
+    solve( !KU( ~gateway_sk ) @ #vk.16 )
+      case Compromise_Gateway_Signing_Key
+      by contradiction /* from formulas */
+    qed
+  qed
+qed
+
+lemma session_key_secrecy:
+  all-traces
+  "∀ client_pk gateway_pk transcript key #i #j.
+    ((ClientAuthenticated( client_pk, gateway_pk, transcript, key ) @ #i) ∧
+     (K( key ) @ #j)) ⇒
+    ((∃ #c. ClientKeyCompromised( client_pk ) @ #c) ∨
+     (∃ #g. GatewayKeyCompromised( gateway_pk ) @ #g))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ client_pk gateway_pk transcript key #i #j.
+  (ClientAuthenticated( client_pk, gateway_pk, transcript, key ) @ #i) ∧
+  (K( key ) @ #j)
+ ∧
+  (∀ #c. (ClientKeyCompromised( client_pk ) @ #c) ⇒ ⊥) ∧
+  (∀ #g. (GatewayKeyCompromised( gateway_pk ) @ #g) ⇒ ⊥)"
+*/
+simplify
+solve( ClientWaitConfirmation( client_pk, pk(x), transcript, key
+       ) ▶₀ #i )
+  case Client_Finish
+  solve( !KU( kdf(~ss,
+                  <'PQSess-Phase14E', 'client', 'gateway', ~nc, ns, kem_pk, 
+                   aenc(~ss, kem_pk)>)
+         ) @ #vk.5 )
+    case c_kdf
+    solve( !KU( ~ss ) @ #vk.16 )
+      case Client_Finish
+      solve( !KU( sign(<'gateway', 'PQSess-Phase14E', 'client', 'gateway', 
+                        ~nc, ns, pk(x), aenc(~ss, pk(x))>,
+                       ~gateway_sk)
+             ) @ #vk.5 )
+        case Gateway_Verify_Client
+        by solve( !KU( ~kem_sk ) @ #vk.28 )
+      next
+        case c_sign
+        solve( !KU( ~gateway_sk ) @ #vk.26 )
+          case Compromise_Gateway_Signing_Key
+          by contradiction /* from formulas */
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma client_impersonation_possible:
+  exists-trace
+  "∃ client_pk gateway_pk transcript key #c #i.
+    (((ClientKeyCompromised( client_pk ) @ #c) ∧
+      (GatewayAccepted( client_pk, gateway_pk, transcript, key ) @ #i)) ∧
+     (#c < #i)) ∧
+    (¬(∃ #j.
+        ClientSentFinish( client_pk, gateway_pk, transcript, key ) @ #j))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ client_pk gateway_pk transcript key #c #i.
+  (ClientKeyCompromised( client_pk ) @ #c) ∧
+  (GatewayAccepted( client_pk, gateway_pk, transcript, key ) @ #i)
+ ∧
+  (#c < #i) ∧
+  (∀ #j.
+    (ClientSentFinish( client_pk, gateway_pk, transcript, key ) @ #j) ⇒ ⊥)"
+*/
+simplify
+solve( !ClientSigningSecret( client_sk ) ▶₀ #c )
+  case Register_Identities
+  solve( GatewayWaitFinish( gateway_sk, pk(~client_sk), nc, ns, kem_sk
+         ) ▶₀ #i )
+    case Gateway_Hello
+    solve( splitEqs(1) )
+      case split_case_1
+      solve( !KU( sign(<'client', 'PQSess-Phase14E', 'client', 'gateway', nc, 
+                        ~ns, pk(~kem_sk), ct>,
+                       ~client_sk)
+             ) @ #vk.4 )
+        case c_sign
+        solve( !KU( ~client_sk ) @ #vk.17 )
+          case Compromise_Client_Signing_Key
+          solve( !KU( ~ns ) @ #vk.21 )
+            case Gateway_Hello
+            solve( !KU( pk(~kem_sk) ) @ #vk.22 )
+              case Gateway_Hello
+              SOLVED // trace found
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma gateway_impersonation_possible:
+  exists-trace
+  "∃ client_pk gateway_pk transcript key #c #i.
+    (((GatewayKeyCompromised( gateway_pk ) @ #c) ∧
+      (ClientAuthenticated( client_pk, gateway_pk, transcript, key ) @ #i)) ∧
+     (#c < #i)) ∧
+    (¬(∃ #j.
+        GatewayAccepted( client_pk, gateway_pk, transcript, key ) @ #j))"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ client_pk gateway_pk transcript key #c #i.
+  (GatewayKeyCompromised( gateway_pk ) @ #c) ∧
+  (ClientAuthenticated( client_pk, gateway_pk, transcript, key ) @ #i)
+ ∧
+  (#c < #i) ∧
+  (∀ #j.
+    (GatewayAccepted( client_pk, gateway_pk, transcript, key ) @ #j) ⇒ ⊥)"
+*/
+simplify
+solve( !GatewaySigningSecret( gateway_sk ) ▶₀ #c )
+  case Register_Identities
+  solve( ClientWaitConfirmation( client_pk, pk(~gateway_sk), transcript,
+                                 key
+         ) ▶₀ #i )
+    case Client_Finish
+    solve( !KU( sign(<'gateway', 'PQSess-Phase14E', 'client', 'gateway', 
+                      ~nc, ns, kem_pk, aenc(~ss, kem_pk)>,
+                     ~gateway_sk)
+           ) @ #vk.3 )
+      case c_sign
+      solve( !KU( senc(<'confirmed', 'PQSess-Phase14E', 'client', 'gateway', 
+                        ~nc, ns, kem_pk, aenc(~ss, kem_pk)>,
+                       kdf(~ss,
+                           <'PQSess-Phase14E', 'client', 'gateway', ~nc, ns, kem_pk, 
+                            aenc(~ss, kem_pk)>))
+             ) @ #vk.4 )
+        case Gateway_Verify_Client
+        solve( !KU( sign(<'client', 'PQSess-Phase14E', 'client', 'gateway', ~nc, 
+                          ~ns, pk(~kem_sk), aenc(~ss, pk(~kem_sk))>,
+                         ~client_sk.1)
+               ) @ #vk.29 )
+          case c_sign
+          solve( !KU( ~client_sk.1 ) @ #vk.33 )
+            case Compromise_Client_Signing_Key
+            solve( !KU( ~nc ) @ #vk.11 )
+              case Client_Hello
+              solve( !KU( ~gateway_sk ) @ #vk.27 )
+                case Compromise_Gateway_Signing_Key
+                solve( !KU( ~ns ) @ #vk.24 )
+                  case Gateway_Hello
+                  solve( !KU( aenc(~ss, pk(~kem_sk)) ) @ #vk.31 )
+                    case Client_Finish
+                    solve( !KU( pk(~kem_sk) ) @ #vk.27 )
+                      case Gateway_Hello
+                      SOLVED // trace found
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma session_key_exposure_possible:
+  exists-trace
+  "∃ client_pk gateway_pk transcript key #c #i #j.
+    ((((GatewayKeyCompromised( gateway_pk ) @ #c) ∧
+       (ClientAuthenticated( client_pk, gateway_pk, transcript, key ) @ #i)) ∧
+      (K( key ) @ #j)) ∧
+     (#c < #i)) ∧
+    (#i < #j)"
+/*
+guarded formula characterizing all satisfying traces:
+"∃ client_pk gateway_pk transcript key #c #i #j.
+  (GatewayKeyCompromised( gateway_pk ) @ #c) ∧
+  (ClientAuthenticated( client_pk, gateway_pk, transcript, key ) @ #i) ∧
+  (K( key ) @ #j)
+ ∧
+  (#c < #i) ∧ (#i < #j)"
+*/
+simplify
+solve( !GatewaySigningSecret( gateway_sk ) ▶₀ #c )
+  case Register_Identities
+  solve( ClientWaitConfirmation( client_pk, pk(~gateway_sk), transcript,
+                                 key
+         ) ▶₀ #i )
+    case Client_Finish
+    solve( !KU( kdf(~ss,
+                    <'PQSess-Phase14E', 'client', 'gateway', ~nc, ns, kem_pk, 
+                     aenc(~ss, kem_pk)>)
+           ) @ #vk.5 )
+      case c_kdf
+      solve( !KU( ~ss ) @ #vk.16 )
+        case Client_Finish
+        solve( !KU( sign(<'gateway', 'PQSess-Phase14E', 'client', 'gateway', 
+                          ~nc, ns, pk(x), aenc(~ss, pk(x))>,
+                         ~gateway_sk)
+               ) @ #vk.5 )
+          case c_sign
+          solve( !KU( senc(<'confirmed', 'PQSess-Phase14E', 'client', 'gateway', 
+                            ~nc, ns, pk(x), aenc(~ss, pk(x))>,
+                           kdf(~ss,
+                               <'PQSess-Phase14E', 'client', 'gateway', ~nc, ns, pk(x), aenc(~ss, pk(x))
+                               >))
+                 ) @ #vk.7 )
+            case c_senc
+            solve( !KU( pk(x) ) @ #vk.20 )
+              case Register_Identities_case_1
+              solve( !KU( ~client_sk.1 ) @ #vk.26 )
+                case Compromise_Client_Signing_Key
+                solve( !KU( ~nc ) @ #vk.17 )
+                  case Client_Hello
+                  solve( !KU( ~gateway_sk ) @ #vk.27 )
+                    case Compromise_Gateway_Signing_Key
+                    solve( !KU( aenc(~ss, pk(~client_sk.1)) ) @ #vk.11 )
+                      case Client_Finish
+                      SOLVED // trace found
+                    qed
+                  qed
+                qed
+              qed
+            qed
+          qed
+        qed
+      qed
+    qed
+  qed
+qed
+
+lemma session_key_agreement:
+  all-traces
+  "∀ client_pk gateway_pk transcript key #i.
+    (ClientAuthenticated( client_pk, gateway_pk, transcript, key ) @ #i) ⇒
+    ((∃ #j.
+       (GatewayAccepted( client_pk, gateway_pk, transcript, key ) @ #j) ∧
+       (#j < #i)) ∨
+     (∃ #c. (GatewayKeyCompromised( gateway_pk ) @ #c) ∧ (#c < #i)))"
+/*
+guarded formula characterizing all counter-examples:
+"∃ client_pk gateway_pk transcript key #i.
+  (ClientAuthenticated( client_pk, gateway_pk, transcript, key ) @ #i)
+ ∧
+  (∀ #j.
+    (GatewayAccepted( client_pk, gateway_pk, transcript, key ) @ #j)
+   ⇒
+    ¬(#j < #i)) ∧
+  (∀ #c. (GatewayKeyCompromised( gateway_pk ) @ #c) ⇒ ¬(#c < #i))"
+*/
+simplify
+solve( ClientWaitConfirmation( client_pk, pk(x), transcript, key
+       ) ▶₀ #i )
+  case Client_Finish
+  solve( !KU( sign(<'gateway', 'PQSess-Phase14E', 'client', 'gateway', 
+                    ~nc, ns, kem_pk, aenc(~ss, kem_pk)>,
+                   ~gateway_sk)
+         ) @ #vk.3 )
+    case Gateway_Verify_Client
+    by contradiction /* from formulas */
+  next
+    case c_sign
+    solve( !KU( ~gateway_sk ) @ #vk.16 )
+      case Compromise_Gateway_Signing_Key
+      by contradiction /* from formulas */
+    qed
+  qed
+qed
+
+/* All wellformedness checks were successful. */
+
+/*
+Generated from:
+Tamarin version 1.12.0
+Maude version 3.1
+Git revision: 82780bbaf3328a45f624ddb41e51bf75425f851c (with uncommited changes), branch: master
+Compiled at: 2026-03-07 14:22:39.174278293 UTC
+*/
+
+end
+
+==============================================================================
+summary of summaries:
+
+analyzed: formal/phase14/pqsess_key_compromise.spthy
+
+  processing time: 1.50s
+  
+  complete_handshake_possible (exists-trace): verified (11 steps)
+  client_key_compromise_possible (exists-trace): verified (3 steps)
+  gateway_key_compromise_possible (exists-trace): verified (3 steps)
+  gateway_authenticates_client (all-traces): verified (11 steps)
+  client_authenticates_gateway (all-traces): verified (6 steps)
+  session_key_secrecy (all-traces): verified (8 steps)
+  client_impersonation_possible (exists-trace): verified (9 steps)
+  gateway_impersonation_possible (exists-trace): verified (13 steps)
+  session_key_exposure_possible (exists-trace): verified (13 steps)
+  session_key_agreement (all-traces): verified (6 steps)
+
+==============================================================================

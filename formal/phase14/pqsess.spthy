@@ -1,0 +1,153 @@
+theory PQSess_Phase14_Baseline
+begin
+
+/*
+ Phase 14: Preliminary PQSess key-management model
+
+ This model covers:
+ 1. Fresh full authentication
+ 2. One session-key renewal
+ 3. Exposure of an existing chain key
+ 4. Renewal after key compromise
+
+ The authenticated PQC exchange is abstracted
+ as the creation of a fresh secret.
+
+ Replay protection, revocation, and the complete
+ authentication messages are not yet modeled.
+*/
+
+functions: next/2
+
+
+/* Independent full authentication */
+
+rule Full_Authentication:
+
+    [ Fr(~sid), Fr(~key) ]
+
+    --[
+        FullAuth(~sid, ~key)
+    ]->
+
+    [
+        Active(~sid, ~key),
+        Out(~sid)
+    ]
+
+
+/* Normal session renewal */
+
+rule Normal_Renewal:
+
+    [
+        Active(sid, key),
+        Fr(~nonce)
+    ]
+
+    --[
+        Renew(sid, key, next(key, ~nonce))
+    ]->
+
+    [
+        Completed(sid, next(key, ~nonce)),
+        Out(~nonce)
+    ]
+
+
+/* Exposure of the current chain key */
+
+rule Compromise_Chain_Key:
+
+    [
+        Active(sid, key)
+    ]
+
+    --[
+        Compromise(sid, key)
+    ]->
+
+    [
+        Exposed(sid, key),
+        Out(key)
+    ]
+
+
+/* Renewal following key compromise */
+
+rule Renewal_After_Compromise:
+
+    [
+        Exposed(sid, key),
+        Fr(~nonce)
+    ]
+
+    --[
+        Renew(sid, key, next(key, ~nonce))
+    ]->
+
+    [
+        Completed(sid, next(key, ~nonce)),
+        Out(~nonce)
+    ]
+
+
+/* Property 1: Full authentication is executable */
+
+lemma full_authentication_possible:
+    exists-trace
+    "
+        Ex sid key #i.
+            FullAuth(sid, key) @ #i
+    "
+
+
+/* Property 2: Initial key secrecy */
+
+lemma initial_key_secrecy:
+    all-traces
+    "
+        All sid key #i #j.
+
+            FullAuth(sid, key) @ #i
+            &
+            K(key) @ #j
+
+            ==>
+
+            (
+                Ex #r.
+                    Compromise(sid, key) @ #r
+                    &
+                    #r < #j
+            )
+    "
+
+
+/* Property 3: Exposure of a subsequent renewal key */
+
+lemma compromised_renewal_key_exposure:
+    exists-trace
+    "
+        Ex sid key newkey #i #j #k.
+
+            Compromise(sid, key) @ #i
+
+            &
+
+            Renew(sid, key, newkey) @ #j
+
+            &
+
+            K(newkey) @ #k
+
+            &
+
+            #i < #j
+
+            &
+
+            #j < #k
+    "
+
+end

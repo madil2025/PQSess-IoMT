@@ -1,0 +1,412 @@
+theory PQSess_Phase14_Authentication
+begin
+
+/*
+ Phase 14B: PQSess Authentication and Renewal
+
+ This model represents:
+ 1. Independent session establishment
+ 2. Authenticated client renewal request
+ 3. Authenticated server response
+ 4. Client acknowledgement
+ 5. Replay protection
+ 6. Session revocation
+ 7. Exposure of an existing session key
+
+ Cryptographic operations are modeled symbolically.
+
+ The model represents one renewal per session.
+ The initial authenticated PQC exchange is abstracted
+ as the establishment of a fresh shared secret.
+
+ This is not a complete model of ML-KEM or ML-DSA.
+*/
+
+functions: mac/2, next/2
+
+
+/* ==================================================
+   RULE 1: FULL AUTHENTICATION
+   ================================================== */
+
+rule Full_Authentication:
+
+    [
+        Fr(~sid),
+        Fr(~key)
+    ]
+
+    --[
+        FullAuth(~sid, ~key)
+    ]->
+
+    [
+        ClientReady(~sid, ~key),
+        ServerReady(~sid, ~key),
+        !SessionKey(~sid, ~key),
+        Out(~sid)
+    ]
+
+
+/* ==================================================
+   RULE 2: CLIENT SENDS RENEWAL REQUEST
+
+   The request includes:
+   - Session identifier
+   - Epoch
+   - Counter
+   - Fresh client nonce
+   - Authentication proof
+   ================================================== */
+
+rule Client_Renewal_Request:
+
+    [
+        ClientReady(sid, key),
+        Fr(~nc)
+    ]
+
+    --[
+        ClientSent(sid, key, ~nc)
+    ]->
+
+    [
+        ClientWaiting(sid, key, ~nc),
+
+        Out(
+            <
+                sid,
+                'epoch0',
+                'counter1',
+                ~nc,
+                mac(
+                    key,
+                    <sid, 'epoch0', 'counter1', ~nc>
+                )
+            >
+        )
+    ]
+
+
+/* ==================================================
+   RULE 3: SERVER VERIFIES CLIENT REQUEST
+
+   The server accepts only a request containing
+   the expected authentication proof.
+
+   ServerReady is consumed after acceptance.
+   This prevents a second acceptance in the
+   same modeled renewal.
+   ================================================== */
+
+rule Server_Verify_Request:
+
+    [
+        ServerReady(sid, key),
+
+        In(
+            <
+                sid,
+                'epoch0',
+                'counter1',
+                nc,
+                mac(
+                    key,
+                    <sid, 'epoch0', 'counter1', nc>
+                )
+            >
+        ),
+
+        Fr(~ns)
+    ]
+
+    --[
+        ServerAccepted(sid, key, nc)
+    ]->
+
+    [
+        ServerWaiting(sid, key, nc, ~ns),
+
+        Out(
+            <
+                sid,
+                nc,
+                ~ns,
+                mac(
+                    key,
+                    <'server', sid, nc, ~ns>
+                )
+            >
+        )
+    ]
+
+
+/* ==================================================
+   RULE 4: CLIENT VERIFIES SERVER RESPONSE
+
+   The client checks the server proof and
+   derives the next chain key.
+   ================================================== */
+
+rule Client_Verify_Response:
+
+    [
+        ClientWaiting(sid, key, nc),
+
+        In(
+            <
+                sid,
+                nc,
+                ns,
+                mac(
+                    key,
+                    <'server', sid, nc, ns>
+                )
+            >
+        )
+    ]
+
+    --[
+        ClientAccepted(sid, key, nc, ns)
+    ]->
+
+    [
+        ClientCompleted(
+            sid,
+            next(key, <nc, ns>)
+        ),
+
+        Out(
+            mac(
+                next(key, <nc, ns>),
+                <'ack', sid, nc, ns>
+            )
+        )
+    ]
+
+
+/* ==================================================
+   RULE 5: SERVER VERIFIES ACKNOWLEDGEMENT
+
+   The server commits the new key only after
+   receiving the expected acknowledgement.
+   ================================================== */
+
+rule Server_Verify_Acknowledgement:
+
+    [
+        ServerWaiting(sid, key, nc, ns),
+
+        In(
+            mac(
+                next(key, <nc, ns>),
+                <'ack', sid, nc, ns>
+            )
+        )
+    ]
+
+    --[
+        ServerCommitted(sid, next(key, <nc, ns>))
+    ]->
+
+    [
+        ServerCompleted(
+            sid,
+            next(key, <nc, ns>)
+        )
+    ]
+
+
+/* ==================================================
+   RULE 6: REVOKE SESSION BEFORE RENEWAL
+   ================================================== */
+
+rule Revoke_Active_Session:
+
+    [
+        ServerReady(sid, key)
+    ]
+
+    --[
+        Revoked(sid)
+    ]->
+
+    [
+        RevokedState(sid)
+    ]
+
+
+/* ==================================================
+   RULE 7: REVOKE SESSION DURING RENEWAL
+   ================================================== */
+
+rule Revoke_Pending_Session:
+
+    [
+        ServerWaiting(sid, key, nc, ns)
+    ]
+
+    --[
+        Revoked(sid)
+    ]->
+
+    [
+        RevokedState(sid)
+    ]
+
+
+/* ==================================================
+   RULE 8: SESSION-KEY COMPROMISE
+   ================================================== */
+
+rule Compromise_Session_Key:
+
+    [
+        !SessionKey(sid, key)
+    ]
+
+    --[
+        Compromise(sid, key)
+    ]->
+
+    [
+        Out(key)
+    ]
+
+
+/* ==================================================
+   PROPERTY 1: FULL AUTHENTICATION IS POSSIBLE
+   ================================================== */
+
+lemma full_authentication_possible:
+    exists-trace
+    "
+        Ex sid key #i.
+            FullAuth(sid, key) @ #i
+    "
+
+
+/* ==================================================
+   PROPERTY 2: SUCCESSFUL SERVER ACCEPTANCE
+   ================================================== */
+
+lemma server_acceptance_possible:
+    exists-trace
+    "
+        Ex sid key nc #i.
+            ServerAccepted(sid, key, nc) @ #i
+    "
+
+
+/* ==================================================
+   PROPERTY 3: COMPLETE RENEWAL IS POSSIBLE
+   ================================================== */
+
+lemma successful_renewal_possible:
+    exists-trace
+    "
+        Ex sid key #i.
+            ServerCommitted(sid, key) @ #i
+    "
+
+
+/* ==================================================
+   PROPERTY 4: CLIENT AUTHENTICATION AGREEMENT
+
+   A server acceptance must follow a matching
+   client request or an earlier key compromise.
+   ================================================== */
+
+lemma client_authentication_agreement:
+    all-traces
+    "
+        All sid key nc #i.
+
+            ServerAccepted(sid, key, nc) @ #i
+
+            ==>
+
+            (
+                (Ex #j.
+                    ClientSent(sid, key, nc) @ #j
+                    &
+                    #j < #i
+                )
+
+                |
+
+                (Ex #k.
+                    Compromise(sid, key) @ #k
+                    &
+                    #k < #i
+                )
+            )
+    "
+
+
+/* ==================================================
+   PROPERTY 5: NO DUPLICATE SERVER ACCEPTANCE
+
+   A server session cannot accept the same
+   modeled renewal twice.
+   ================================================== */
+
+lemma replay_protection:
+    all-traces
+    "
+        All sid key1 key2 nc1 nc2 #i #j.
+
+            ServerAccepted(sid, key1, nc1) @ #i
+
+            &
+
+            ServerAccepted(sid, key2, nc2) @ #j
+
+            ==>
+
+            #i = #j
+    "
+
+
+/* ==================================================
+   PROPERTY 6: REVOCATION PREVENTS ACCEPTANCE
+   ================================================== */
+
+lemma revoked_session_cannot_accept:
+    all-traces
+    "
+        All sid key nc #i #j.
+
+            Revoked(sid) @ #i
+
+            &
+
+            ServerAccepted(sid, key, nc) @ #j
+
+            ==>
+
+            #j < #i
+    "
+
+
+/* ==================================================
+   PROPERTY 7: REVOCATION PREVENTS LATER COMMIT
+   ================================================== */
+
+lemma revoked_session_cannot_commit:
+    all-traces
+    "
+        All sid key #i #j.
+
+            Revoked(sid) @ #i
+
+            &
+
+            ServerCommitted(sid, key) @ #j
+
+            ==>
+
+            #j < #i
+    "
+
+end
